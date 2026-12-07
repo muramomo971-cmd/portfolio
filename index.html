@@ -107,11 +107,26 @@
   .btn .handle{font-family:"SFMono-Regular",Consolas,monospace;font-weight:400;font-size:13px;opacity:.85}
   .hero-note{margin-top:14px;font-size:12px;letter-spacing:.12em;color:var(--ink-soft);font-family:"SFMono-Regular",Consolas,monospace}
 
-  /* icon frame */
+  /* icon frame (tappable: opens the creator profile modal) */
   .icon-frame{
     position:relative;border:1px solid var(--line);border-radius:var(--radius);
     background:rgba(255,255,255,.82);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
     padding:20px 16px 16px;text-align:center;box-shadow:0 16px 40px rgba(15,41,58,.08);
+    font:inherit;color:inherit;width:100%;cursor:pointer;display:block;
+    transition:background .18s ease,border-color .18s ease,color .18s ease,box-shadow .18s ease;
+  }
+  .icon-frame:hover,.icon-frame:focus-visible{
+    background:#1CA3B8;border-color:#1CA3B8;color:#fff;outline:none;
+    box-shadow:0 16px 40px rgba(28,163,184,.35);
+  }
+  .icon-frame:hover .role,.icon-frame:focus-visible .role{color:#E6FBFF}
+  .icon-frame:hover .frame-tag,.icon-frame:focus-visible .frame-tag{background:var(--gold)}
+  .icon-frame:hover .tap-label,.icon-frame:focus-visible .tap-label{background:#fff;color:var(--aqua-deep)}
+  .icon-frame:active{transform:scale(.98)}
+  .icon-frame .tap-label{
+    position:absolute;bottom:-10px;right:10px;
+    background:var(--aqua);color:#fff;font-family:"SFMono-Regular",Consolas,monospace;
+    font-size:9px;letter-spacing:.18em;padding:3px 8px;border-radius:2px;white-space:nowrap;
   }
   .icon-frame::before,.icon-frame::after{
     content:"";position:absolute;width:22px;height:22px;border:2px solid var(--gold);pointer-events:none;
@@ -293,6 +308,54 @@
     border-radius:2px;background:var(--bg);color:var(--ink);font-weight:700;font-size:14px;cursor:pointer;
   }
 
+  /* ---------- creator profile modal (matte dark) ---------- */
+  .profile-modal{
+    position:fixed;inset:0;z-index:110;display:none;align-items:center;justify-content:center;
+    background:rgba(6,11,20,.72);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);padding:20px;
+  }
+  .profile-modal.open{display:flex}
+  .profile-box{
+    width:90%;max-width:420px;border-radius:0;border:1px solid rgba(255,255,255,.22);
+    background-color:#0B0C0E;color:#F0F8FF;
+    background-image:radial-gradient(rgba(148,184,199,.28) 1px, transparent 1.4px);
+    background-size:18px 18px;
+    box-shadow:0 30px 60px rgba(0,0,0,.5);padding:24px 22px;
+  }
+  .profile-box .pf-head{
+    font-family:"SFMono-Regular",Consolas,monospace;font-size:11px;letter-spacing:.22em;
+    color:#7FD8E6;border-bottom:1px solid rgba(255,255,255,.18);padding-bottom:12px;
+  }
+  .profile-box .pf-head .star{color:#EAB308}
+  .profile-box .pf-msg{
+    font-size:19px;font-weight:900;line-height:1.6;margin:18px 0 16px;letter-spacing:.02em;
+  }
+  .profile-box .pf-msg .coral{color:#F43F5E}
+  .profile-box .pf-rows{display:flex;flex-direction:column;gap:0;margin-bottom:18px}
+  .profile-box .pf-row{
+    display:flex;gap:12px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.12);font-size:14px;
+  }
+  .profile-box .pf-row:last-child{border-bottom:none}
+  .profile-box .pf-row dt{
+    flex:0 0 88px;font-family:"SFMono-Regular",Consolas,monospace;font-size:11px;
+    letter-spacing:.16em;color:#94A3B8;padding-top:3px;
+  }
+  .profile-box .pf-row dd{font-weight:700}
+  .profile-box .pf-row dd .sub{font-weight:400;color:#94A3B8;font-size:12px;margin-left:4px}
+  .profile-box .pf-x{
+    display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;
+    border-radius:0;border:1px solid #1CA3B8;background:rgba(28,163,184,.16);color:#fff;
+    text-decoration:none;font-weight:700;font-size:15px;margin-bottom:12px;
+    transition:background .15s ease;
+  }
+  .profile-box .pf-x:hover{background:#1CA3B8}
+  .profile-box .pf-x .handle{font-family:"SFMono-Regular",Consolas,monospace;font-weight:400;font-size:13px;opacity:.9}
+  .profile-box .pf-close{
+    display:block;width:100%;min-height:48px;border-radius:0;cursor:pointer;
+    border:1px solid #1CA3B8;background:rgba(28,163,184,.22);color:#fff;
+    font-weight:700;font-size:14px;letter-spacing:.08em;transition:background .15s ease;
+  }
+  .profile-box .pf-close:hover,.profile-box .pf-close:active{background:#0E7C90}
+
   /* ---------- responsive ---------- */
   @media (max-width: 900px){
     .hero-inner{grid-template-columns:1fr;gap:32px}
@@ -326,6 +389,8 @@
     .work-memo{font-size:14px}
     .shop-body,.social-card{padding:22px 18px 24px}
     .hud .hud-right{display:none}
+    .profile-box{padding:20px 16px}
+    .profile-box .pf-msg{font-size:17px}
   }
 </style>
 </head>
@@ -377,8 +442,9 @@
       </div>
       <p class="hero-note">SEC.01 WORKS — SCROLL ↓</p>
     </div>
-    <div class="icon-frame">
+    <div class="icon-frame" id="profileBtn" role="button" tabindex="0" aria-haspopup="dialog" aria-controls="profileModal" aria-label="作者プロフィールを開く">
       <span class="frame-tag">◆ CREATOR ICON ◆</span>
+      <span class="tap-label">TAP // PROFILE</span>
       <div class="avatar" aria-hidden="true">
         <svg viewBox="0 0 100 100" fill="none">
           <circle cx="50" cy="50" r="46" stroke="#1CA3B8" stroke-width="1.5" stroke-dasharray="4 5"/>
@@ -618,6 +684,22 @@
   </div>
 </div>
 
+<!-- ================= CREATOR PROFILE MODAL ================= -->
+<!-- EDIT: PROFILE — 自己紹介の内容（メッセージ・名前・ステータス・ひとこと）はここで書き換え -->
+<div class="profile-modal" id="profileModal" role="dialog" aria-modal="true" aria-labelledby="profileTitle">
+  <div class="profile-box">
+    <p class="pf-head" id="profileTitle"><span class="star">✦</span> CREATOR PROFILE // ARAMO</p>
+    <p class="pf-msg">ようこそ！<br>見にきてくれてありがとう<span class="coral">。</span></p>
+    <dl class="pf-rows">
+      <div class="pf-row"><dt>NAME</dt><dd>あらも<span class="sub">（ARAMO）</span></dd></div>
+      <div class="pf-row"><dt>STATUS</dt><dd>美大志望</dd></div>
+      <div class="pf-row"><dt>ひとこと</dt><dd>趣味で3Dとか</dd></div>
+    </dl>
+    <a class="pf-x" href="https://x.com/aramon_purin" target="_blank" rel="noopener">𝕏 X でフォローする <span class="handle">@aramon_purin</span></a>
+    <button class="pf-close" id="profileClose" type="button">CLOSE [×]</button>
+  </div>
+</div>
+
 <script>
 (function(){
   var cards = document.querySelectorAll('.work-card');
@@ -657,6 +739,28 @@
   mClose.addEventListener('click', closeModal);
   modal.addEventListener('click', function(e){ if(e.target === modal){ closeModal(); } });
   document.addEventListener('keydown', function(e){ if(e.key === 'Escape'){ closeModal(); } });
+
+  /* ---- creator profile modal ---- */
+  var profileBtn = document.getElementById('profileBtn');
+  var profileModal = document.getElementById('profileModal');
+  var profileClose = document.getElementById('profileClose');
+  function openProfile(){
+    profileModal.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    profileClose.focus();
+  }
+  function closeProfile(){
+    profileModal.classList.remove('open');
+    document.body.style.overflow = '';
+    profileBtn.focus();
+  }
+  profileBtn.addEventListener('click', openProfile);
+  profileBtn.addEventListener('keydown', function(e){
+    if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openProfile(); }
+  });
+  profileClose.addEventListener('click', closeProfile);
+  profileModal.addEventListener('click', function(e){ if(e.target === profileModal){ closeProfile(); } });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape'){ closeProfile(); } });
 })();
 </script>
 </body>
