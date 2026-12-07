@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ARAMO / あらも — 3D MODELING / BLENDER</title>
+<!--
+============================================================
+ARAMO PORTFOLIO — 編集ガイド（EDIT GUIDE）
+============================================================
+は <header class="hero"> 内の
+<!-- EDIT: CREATOR INFO --> コメントを参照。
+は <!-- EDIT: X LINK --> の href とテキストを書き換え。
+は <!-- EDIT: BOOTH LINK --> の href を書き換え
+（準備中の間は href="#" のまま COMING SOON 表示）。
+は <!-- EDIT: WORK 01〜04 --> の各カード内
+（タイトル / 制作メモ / BOOTHリンク / プレースホルダーの色・形）を書き換え。
+画像を差し替えるときは.ph-graphic の中身を <img> に置き換えるだけ。
+は <!-- EDIT: HISTORY --> のタイムライン項目を書き換え。
+は <!-- EDIT: SPEC TABLE --> の表を書き換え。
+============================================================
+-->
+<style>
+/* ============ TOKENS ============ */
+:root{
+--bg:#EAEAEA; /* コンクリート・ライトグレー */
+--ink:#111111; /* 黒 */
+--red:#E63222; /* 鮮烈なレッド */
+--amber:#F59E0B; /* アンバー */
+--white:#FFFFFF;
+--line:1px solid var(--ink);
+--mono:"Courier New",ui-monospace,Menlo,Consolas,monospace;
+--sans:"Arial Black","Helvetica Neue",Arial,sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+background:var(--bg);
+color:var(--ink);
+font-family:var(--sans);
+line-height:1.5;
+-webkit-text-size-adjust:100%;
+}
+a{color:inherit;text-decoration:none}
+img{max-width:100%;display:block}
+
+/* ============ GRID SHELL ============ */
+.shell{max-width:1200px;margin:0 auto;border-left:var(--line);border-right:var(--line)}
+.row{border-bottom:var(--line);display:flex;flex-wrap:wrap}
+.cell{padding:16px 20px;border-right:var(--line)}
+.cell:last-child{border-right:none}
+
+/* ============ HUD BAR ============ */
+.hud{
+display:flex;justify-content:space-between;align-items:center;
+padding:8px 16px;border-bottom:var(--line);
+font-family:var(--mono);font-size:11px;letter-spacing:.12em;
+background:var(--ink);color:var(--bg);text-transform:uppercase;
+}
+.hud.dot{color:var(--red)}
+.hud.blink{animation:blink 1.2s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* ============ RULER ============ */
+.ruler{
+height:18px;border-bottom:var(--line);
+background-image:repeating-linear-gradient(90deg,var(--ink) 0 1px,transparent 1px 40px);
+position:relative;
+}
+.ruler::after{
+content:"";position:absolute;left:0;right:0;bottom:0;height:6px;
+background-image:repeating-linear-gradient(90deg,var(--ink) 0 1px,transparent 1px 8px);
+opacity:.5;
+}
+
+/* ============ CHECKER BAND ============ */
+.checker{
+height:22px;border-bottom:var(--line);
+background-image:
+linear-gradient(45deg,var(--ink) 25%,transparent 25%,transparent 75%,var(--ink) 75%),
+linear-gradient(45deg,var(--ink) 25%,transparent 25%,transparent 75%,var(--ink) 75%);
+background-size:22px 22px;background-position:0 0,11px 11px;
+background-color:var(--white);
+}
+
+/* ============ SECTION HEADINGS ============ */
+.sec-head{
+display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;
+padding:20px;border-bottom:var(--line);
+}
+.sec-head h2{
+font-size:clamp(26px,5vw,44px);line-height:1;letter-spacing:.02em;
+text-transform:uppercase;font-weight:900;
+}
+.sec-head h2.accent{color:var(--red)}
+.sec-head.mono{
+font-family:var(--mono);font-size:12px;letter-spacing:.15em;
+background:var(--ink);color:var(--bg);padding:3px 8px;
+}
+.sec-head.note{font-family:var(--mono);font-size:11px;letter-spacing:.1em;opacity:.7}
+
+/* ============ HERO ============ */
+.hero{display:grid;grid-template-columns:1fr 320px;border-bottom:var(--line)}
+.hero-main{padding:28px 24px;border-right:var(--line);position:relative;overflow:hidden}
+.hero-kicker{font-family:var(--mono);font-size:12px;letter-spacing:.2em;margin-bottom:14px}
+.hero-kicker b{color:var(--red)}
+.hero-logo{
+font-size:clamp(64px,13vw,148px);line-height:.9;font-weight:900;
+letter-spacing:.01em;text-transform:uppercase;
+}
+.hero-logo.jp{
+display:block;font-size:clamp(28px,5vw,52px);letter-spacing:.3em;
+color:var(--white);-webkit-text-stroke:2px var(--ink);
+}
+.hero-logo.red{color:var(--red)}
+.hero-sub{
+margin-top:18px;font-family:var(--mono);font-size:13px;letter-spacing:.18em;
+}
+.hero-sub.tag{
+display:inline-block;background:var(--amber);padding:2px 8px;
+border:var(--line);margin-right:6px;
+}
+.hero-links{display:flex;gap:0;margin-top:24px;flex-wrap:wrap}
+.btn{
+display:inline-flex;align-items:center;gap:8px;
+font-family:var(--mono);font-size:13px;font-weight:700;letter-spacing:.12em;
+padding:12px 18px;border:var(--line);background:var(--white);
+cursor:pointer;text-transform:uppercase;transition:transform.08s ease;
+}
+.btn:hover{transform:translate(-2px,-2px);box-shadow:3px 3px 0 var(--ink)}
+.btn:active{transform:translate(0,0);box-shadow:none}
+.btn.red{background:var(--red);color:var(--white)}
+.btn.black{background:var(--ink);color:var(--bg)}
+.btn.arrow{font-size:15px}
+/* HERO 右：アイコン枠＋ワイヤーフレーム地球儀 */
+.hero-side{padding:24px;display:flex;flex-direction:column;gap:16px;align-items:center;justify-content:center}
+.avatar-frame{
+width:180px;height:180px;border:var(--line);background:var(--white);
+display:flex;align-items:center;justify-content:center;position:relative;
+}
+.avatar-frame::before,.avatar-frame::after{
+content:"+";position:absolute;font-family:var(--mono);font-size:20px;color:var(--red);
+}
+.avatar-frame::before{top:-12px;left:-8px}
+.avatar-frame::after{bottom:-12px;right:-8px}
+.avatar-frame.face{
+font-size:88px;line-height:1;
+}
+.avatar-frame.cap{
+position:absolute;bottom:0;left:0;right:0;background:var(--ink);color:var(--bg);
+font-family:var(--mono);font-size:10px;letter-spacing:.15em;text-align:center;padding:4px;
+}
+.globe{width:180px;height:180px}
+.hero-side.coord{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-align:center}
+
+/* ============ WORKS ============ */
+.works-grid{
+display:grid;grid-template-columns:repeat(4,1fr);
+border-bottom:var(--line);
+}
+.work{border-right:var(--line);display:flex;flex-direction:column;min-width:0}
+.work:last-child{border-right:none}
+.work.ph{
+aspect-ratio:4/3;border-bottom:var(--line);cursor:pointer;
+display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;
+}
+.work.ph:hover.zoom{opacity:1}
+.work.ph.zoom{
+position:absolute;inset:0;background:rgba(17,17,17,.55);color:#fff;
+display:flex;align-items:center;justify-content:center;
+font-family:var(--mono);font-size:12px;letter-spacing:.2em;opacity:0;transition:opacity.15s;
+}
+.work.body{padding:14px;display:flex;flex-direction:column;gap:8px;flex:1}
+.work.no{font-family:var(--mono);font-size:11px;letter-spacing:.15em;color:var(--red)}
+.work h3{font-size:17px;line-height:1.25;text-transform:uppercase}
+.work.memo{font-family:var(--mono);font-size:12px;line-height:1.6;opacity:.85}
+.work.spacer{flex:1}
+.work.btn{justify-content:center;padding:9px 10px;font-size:12px}
+/* プレースホルダーの幾何学グラフィック（外部画像不使用） */
+.ph-graphic{width:100%;height:100%;position:relative}
+.ph-1{background:repeating-linear-gradient(45deg,var(--amber) 0 14px,var(--white) 14px 28px)}
+.ph-1::after{content:"";position:absolute;inset:22%;border:3px solid var(--ink);border-radius:50%;background:var(--red)}
+.ph-2{background:var(--red)}
+.ph-2::after{content:"";position:absolute;inset:0;background:
+radial-gradient(circle at 30% 30%,var(--white) 0 12%,transparent 13%),
+radial-gradient(circle at 70% 65%,var(--amber) 0 18%,transparent 19%)}
+.ph-3{background:conic-gradient(from 0deg,var(--ink) 0 25%,var(--white) 0 50%,var(--ink) 0 75%,var(--white) 0)}
+.ph-3::after{content:"";position:absolute;inset:30%;background:var(--bg);border:var(--line);transform:rotate(45deg)}
+.ph-4{background:linear-gradient(180deg,var(--white) 0 50%,var(--ink) 50% 100%)}
+.ph-4::after{content:"";position:absolute;left:50%;top:8%;bottom:8%;width:3px;background:var(--amber);transform:translateX(-50%)}
+
+/* ============ HISTORY & SPEC ============ */
+.history-spec{display:grid;grid-template-columns:1.2fr 1fr;border-bottom:var(--line)}
+.timeline{border-right:var(--line);padding:20px}
+.tl-item{display:grid;grid-template-columns:96px 1fr;gap:14px;padding:14px 0;border-bottom:1px dashed var(--ink)}
+.tl-item:last-child{border-bottom:none}
+.tl-item.date{font-family:var(--mono);font-size:14px;font-weight:700;color:var(--red);letter-spacing:.05em}
+.tl-item.txt{font-size:14px;line-height:1.6}
+.tl-item.txt.soon{font-family:var(--mono);font-size:11px;background:var(--ink);color:var(--bg);padding:2px 6px;letter-spacing:.1em}
+.spec{padding:20px}
+.spec table{width:100%;border-collapse:collapse;font-size:14px}
+.spec th,.spec td{border:var(--line);padding:10px 12px;text-align:left}
+.spec th{font-family:var(--mono);font-size:11px;letter-spacing:.15em;background:var(--ink);color:var(--bg);text-transform:uppercase}
+.spec td{font-family:var(--mono);font-size:13px}
+.spec.stars{color:var(--amber);letter-spacing:.2em}
+
+/* ============ SHOP & SOCIAL ============ */
+.shop-social{display:grid;grid-template-columns:1.4fr 1fr;border-bottom:var(--line)}
+.booth-banner{
+border-right:var(--line);padding:28px 24px;position:relative;overflow:hidden;
+background:var(--red);color:var(--white);
+}
+.booth-banner h3{font-size:clamp(34px,6vw,64px);line-height:.95;text-transform:uppercase}
+.booth-banner p{font-family:var(--mono);font-size:13px;margin-top:14px;letter-spacing:.08em;line-height:1.7}
+.booth-banner.btn{margin-top:20px;background:var(--white);color:var(--ink)}
+.booth-banner.stamp{
+position:absolute;top:18px;right:18px;border:3px solid var(--white);
+padding:6px 12px;font-family:var(--mono);font-size:12px;letter-spacing:.2em;
+transform:rotate(6deg);
+}
+.x-card{padding:24px;display:flex;flex-direction:column;gap:14px}
+.x-card h3{font-size:22px;text-transform:uppercase}
+.x-card p{font-family:var(--mono);font-size:13px;line-height:1.7}
+.x-card.handle{
+font-family:var(--mono);font-size:16px;font-weight:700;letter-spacing:.05em;
+border:var(--line);padding:10px 12px;background:var(--white);
+}
+.x-card.wip-list{list-style:none;font-family:var(--mono);font-size:12px;line-height:2}
+.x-card.wip-list li::before{content:"✦ ";color:var(--red)}
+
+/* ============ FOOTER ============ */
+footer{padding:18px 20px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
+font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+footer.top-link{color:var(--red);font-weight:700}
+
+/* ============ STAR / PLUS DECOR ============ */
+.star{width:18px;height:18px;flex:none}
+.plus{font-family:var(--mono);color:var(--red);font-weight:700}
+
+/* ============ MODAL ============ */
+.modal{
+display:none;position:fixed;inset:0;z-index:50;
+background:rgba(17,17,17,.88);align-items:center;justify-content:center;padding:20px;
+}
+.modal.open{display:flex}
+.modal-box{
+background:var(--bg);border:2px solid var(--ink);max-width:720px;width:100%;
+box-shadow:8px 8px 0 var(--red);
+}
+.modal-head{
+display:flex;justify-content:space-between;align-items:center;
+border-bottom:var(--line);padding:10px 14px;
+font-family:var(--mono);font-size:12px;letter-spacing:.15em;
+}
+.modal-head button{
+border:var(--line);background:var(--ink);color:var(--bg);cursor:pointer;
+font-family:var(--mono);font-size:14px;padding:2px 10px;
+}
+.modal-view{aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.modal-view.ph-graphic{width:100%;height:100%}
+.modal-cap{padding:14px;border-top:var(--line)}
+.modal-cap h3{font-size:18px;text-transform:uppercase}
+.modal-cap p{font-family:var(--mono);font-size:12px;line-height:1.6;margin-top:6px}
+.modal-cap.btn{margin-top:12px}
+
+/* ============ RESPONSIVE ============ */
+@media (max-width:900px){
+.hero{grid-template-columns:1fr}
+.hero-main{border-right:none;border-bottom:var(--line)}
+.works-grid{grid-template-columns:repeat(2,1fr)}
+.work:nth-child(2){border-right:none}
+.work:nth-child(1),.work:nth-child(2){border-bottom:var(--line)}
+.history-spec{grid-template-columns:1fr}
+.timeline{border-right:none;border-bottom:var(--line)}
+.shop-social{grid-template-columns:1fr}
+.booth-banner{border-right:none;border-bottom:var(--line)}
+}
+@media (max-width:520px){
+.works-grid{grid-template-columns:1fr}
+.work{border-right:none;border-bottom:var(--line)}
+.work:last-child{border-bottom:none}
+.cell{padding:12px 14px}
+.hero-main{padding:20px 16px}
+.tl-item{grid-template-columns:78px 1fr}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- HUD BAR -->
+<div class="hud">
+<span>ARAMO // PORTFOLIO <span class="dot">●</span> <span class="blink">REC</span></span>
+<span>3D MODELING / BLENDER</span>
+<span>TC 00:00:01 <span class="dot">✦</span> JP / TOKYO</span>
+</div>
+
+<!-- RULER -->
+<div class="ruler" aria-hidden="true"></div>
+
+<!-- ============ 1. HERO ============ -->
+<header class="hero" id="top">
+<div class="hero-main">
+<!-- EDIT: CREATOR INFO — クリエイター名・肩書きを変える場合はここ -->
+<p class="hero-kicker"><b>✦</b> PORTFOLIO 2025—2026 <b>✦</b> 3D MODELING ARCHIVE</p>
+<h1 class="hero-logo">
+ARAMO<span class="red">.</span>
+<span class="jp">あらも</span>
+</h1>
+<p class="hero-sub">
+<span class="tag">3D MODELING</span><span class="tag">BLENDER</span>
+<span>ORIGINAL 3D MODELS / VRCHAT ASSETS</span>
+</p>
+<div class="hero-links">
+<!-- EDIT: X LINK — href と表示IDを自分のXに書き換え -->
+<a class="btn black" href="https://x.com/あなたのID" target="_blank" rel="noopener noreferrer">
+X / TWITTER <span class="arrow">↗</span> @あなたのID
+</a>
+<!-- EDIT: BOOTH LINK — BOOTH開設後に href を自分のショップURLに書き換え -->
+<a class="btn red" href="#" target="_blank" rel="noopener noreferrer">
+BOOTH <span class="arrow">↗</span> COMING SOON
+</a>
+</div>
+<p style="margin-top:20px;font-family:var(--mono);font-size:11px;letter-spacing:.12em">
+<span class="plus">+</span> SCROLL ↓ WORKS / HISTORY / SHOP &amp; SOCIAL
+</p>
+</div>
+
+<div class="hero-side">
+<!-- アイコン枠（画像に差し替える場合は.avatar-frame の中身を <img> に） -->
+<div class="avatar-frame" aria-label="アイコン枠">
+<span class="face">✦</span>
+<span class="cap">ARAMO // ICON</span>
+</div>
+<!-- ワイヤーフレーム地球儀（SVG） -->
+<svg class="globe" viewBox="0 0 200 200" aria-hidden="true">
+<circle cx="100" cy="100" r="88" fill="none" stroke="#111111" stroke-width="1.5"/>
+<ellipse cx="100" cy="100" rx="88" ry="34" fill="none" stroke="#111111" stroke-width="1"/>
+<ellipse cx="100" cy="100" rx="88" ry="62" fill="none" stroke="#111111" stroke-width="1"/>
+<ellipse cx="100" cy="100" rx="34" ry="88" fill="none" stroke="#111111" stroke-width="1"/>
+<ellipse cx="100" cy="100" rx="62" ry="88" fill="none" stroke="#111111" stroke-width="1"/>
+<line x1="12" y1="100" x2="188" y2="100" stroke="#111111" stroke-width="1"/>
+<line x1="100" y1="12" x2="100" y2="188" stroke="#111111" stroke-width="1"/>
+<circle cx="100" cy="100" r="5" fill="#E63222"/>
+<circle cx="150" cy="52" r="4" fill="#F59E0B"/>
+<path d="M100 12 L104 20 L112 20 L106 26 L108 34 L100 29 L92 34 L94 26 L88 20 L96 20 Z" fill="#111111"/>
+</svg>
+<p class="coord">LAT 35.68 / LON 139.69 — TOKYO<br>STATUS: CREATING <span style="color:var(--red)">●</span></p>
+</div>
+</header>
+
+<!-- CHECKER BAND -->
+<div class="checker" aria-hidden="true"></div>
+
+<!-- ============ 2. WORKS ============ -->
+<section id="works">
+<div class="sec-head">
+<span class="mono">SEC.01</span>
+<h2>WORKS <span class="accent">✦</span></h2>
+<span class="note">// BLENDER 3D GALLERY — CLICK TO ENLARGE</span>
+</div>
+<div class="works-grid">
+
+<!-- EDIT: WORK 01 — タイトル / 制作メモ / BOOTHリンクを書き換え -->
+<article class="work">
+<div class="ph" data-title="WORK 01 — サンプルモデル A" data-memo="制作メモ：Blenderでモデリングしたオリジナル作品のサンプルです。あとから作品タイトル・制作メモ・画像を差し替えてください。" data-booth="#">
+<div class="ph-graphic ph-1"></div>
+<span class="zoom">＋ ENLARGE</span>
+</div>
+<div class="body">
+<span class="no">No.001 // 2026</span>
+<h3>サンプルモデル A</h3>
+<p class="memo">制作メモ：Blenderでモデリングしたオリジナル作品のサンプルです。</p>
+<div class="spacer"></div>
+<a class="btn red" href="#" target="_blank" rel="noopener noreferrer">BOOTH ↗ COMING SOON</a>
+</div>
+</article>
+
+<!-- EDIT: WORK 02 -->
+<article class="work">
+<div class="ph" data-title="WORK 02 — サンプルモデル B" data-memo="制作メモ：マテリアルとライティングを工夫した作品のサンプルです。あとから作品タイトル・制作メモ・画像を差し替えてください。" data-booth="#">
+<div class="ph-graphic ph-2"></div>
+<span class="zoom">＋ ENLARGE</span>
+</div>
+<div class="body">
+<span class="no">No.002 // 2026</span>
+<h3>サンプルモデル B</h3>
+<p class="memo">制作メモ：マテリアルとライティングを工夫した作品のサンプルです。</p>
+<div class="spacer"></div>
+<a class="btn red" href="#" target="_blank" rel="noopener noreferrer">BOOTH ↗ COMING SOON</a>
+</div>
+</article>
+
+<!-- EDIT: WORK 03 -->
+<article class="work">
+<div class="ph" data-title="WORK 03 — サンプルモデル C" data-memo="制作メモ：幾何学的なフォルムをテーマにした作品のサンプルです。あとから作品タイトル・制作メモ・画像を差し替えてください。" data-booth="#">
+<div class="ph-graphic ph-3"></div>
+<span class="zoom">＋ ENLARGE</span>
+</div>
+<div class="body">
+<span class="no">No.003 // 2026</span>
+<h3>サンプルモデル C</h3>
+<p class="memo">制作メモ：幾何学的なフォルムをテーマにした作品のサンプルです。</p>
+<div class="spacer"></div>
+<a class="btn red" href="#" target="_blank" rel="noopener noreferrer">BOOTH ↗ COMING SOON</a>
+</div>
+</article>
+
+<!-- EDIT: WORK 04 -->
+<article class="work">
+<div class="ph" data-title="WORK 04 — サンプルモデル D" data-memo="制作メモ：キャラクター系モデルのサンプルです。あとから作品タイトル・制作メモ・画像を差し替えてください。" data-booth="#">
+<div class="ph-graphic ph-4"></div>
+<span class="zoom">＋ ENLARGE</span>
+</div>
+<div class="body">
+<span class="no">No.004 // 2026</span>
+<h3>サンプルモデル D</h3>
+<p class="memo">制作メモ：キャラクター系モデルのサンプルです。</p>
+<div class="spacer"></div>
+<a class="btn red" href="#" target="_blank" rel="noopener noreferrer">BOOTH ↗ COMING SOON</a>
+</div>
+</article>
+
+</div>
+</section>
+
+<!-- ============ 3. HISTORY & SPEC ============ -->
+<section id="history">
+<div class="sec-head">
+<span class="mono">SEC.02</span>
+<h2>HISTORY <span class="accent">&amp;</span> SPEC</h2>
+<span class="note">// 活動経歴 / 使用ツール</span>
+</div>
+<div class="history-spec">
+<div class="timeline">
+<!-- EDIT: HISTORY — 日付（2025.XX など）と内容を書き換え。項目の追加・削除もここで -->
+<div class="tl-item">
+<span class="date">2025.XX</span>
+<p class="txt">Blenderでの3Dモデリング制作を開始</p>
+</div>
+<div class="tl-item">
+<span class="date">2026.XX</span>
+<p class="txt">オリジナル3Dモデルの制作・SNSでの作品公開をスタート</p>
+</div>
+<div class="tl-item">
+<span class="date">2026.XX</span>
+<p class="txt">BOOTHにて3Dモデルの販売準備中 <span class="soon">COMING SOON</span></p>
+</div>
+</div>
+<div class="spec">
+<!-- EDIT: SPEC TABLE — 使用ソフト・ジャンル・対応内容を書き換え -->
+<table>
+<tr><th>ITEM</th><th>DETAIL</th></tr>
+<tr><td>SOFTWARE</td><td>BLENDER ★★★★★</td></tr>
+<tr><td>GENRE</td><td>3D MODEL / CHARACTER / PROPS</td></tr>
+<tr><td>OUTPUT</td><td>VRCHAT ASSETS / STILL RENDER</td></tr>
+<tr><td>STATUS</td><td>CREATING — WIP ON X</td></tr>
+</table>
+<p style="margin-top:16px;font-family:var(--mono);font-size:12px;line-height:1.7">
+<span style="color:var(--red)">✦</span> 使用ソフトは BLENDER がメイン。<br>
+<span style="color:var(--red)">✦</span> 制作ジャンルや対応内容は上の表からいつでも書き換え可能。
+</p>
+</div>
+</div>
+</section>
+
+<!-- ============ 4. SHOP & SOCIAL ============ -->
+<section id="shop">
+<div class="sec-head">
+<span class="mono">SEC.03</span>
+<h2>SHOP <span class="accent">&amp;</span> SOCIAL</h2>
+<span class="note">// BOOTH / X (TWITTER)</span>
+</div>
+<div class="shop-social">
+<!-- BOOTH バナー -->
+<div class="booth-banner">
+<span class="stamp">COMING SOON</span>
+<p style="font-family:var(--mono);font-size:12px;letter-spacing:.2em">BOOTH SHOP // 3D MODEL STORE</p>
+<h3>BOOTH<br>SHOP</h3>
+<p>オリジナル3Dモデルの販売準備中です。<br>ショップオープンまで、もう少しお待ちください。</p>
+<!-- EDIT: BOOTH LINK — 開設後に href を自分のショップURLに書き換え -->
+<a class="btn" href="#" target="_blank" rel="noopener noreferrer">BOOTH を開く ↗</a>
+</div>
+<!-- X 誘導カード -->
+<div class="x-card">
+<span class="mono" style="font-family:var(--mono);font-size:11px;letter-spacing:.15em;background:var(--ink);color:var(--bg);padding:3px 8px;width:max-content">X / TWITTER</span>
+<h3>WIP を発信中</h3>
+<p>制作中の進捗（WIP）や完成した作品は、X（Twitter）で発信しています。フォローしてチェックしてね。</p>
+<!-- EDIT: X LINK — href と表示IDを自分のXに書き換え -->
+<div class="handle">@あなたのID</div>
+<ul class="wip-list">
+<li>制作進捗（WIP）を随時ポスト</li>
+<li>完成作品のレンダーを公開</li>
+<li>BOOTHオープンのお知らせもここで</li>
+</ul>
+<a class="btn black" href="https://x.com/あなたのID" target="_blank" rel="noopener noreferrer">X でフォローする ↗</a>
+</div>
+</div>
+</section>
+
+<div class="checker" aria-hidden="true"></div>
+
+<footer>
+<span>© 2026 ARAMO / あらも — 3D MODELING / BLENDER</span>
+<span>DESIGNED IN TOKYO ✦ <a class="top-link" href="#top">↑ TOP</a></span>
+</footer>
+
+</div>
+
+<!-- ============ MODAL（作品拡大） ============ -->
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="作品の拡大表示">
+<div class="modal-box">
+<div class="modal-head">
+<span id="modal-title">WORK</span>
+<button type="button" id="modal-close" aria-label="閉じる">✕ CLOSE</button>
+</div>
+<div class="modal-view" id="modal-view"></div>
+<div class="modal-cap">
+<h3 id="modal-cap-title"></h3>
+<p id="modal-cap-memo"></p>
+<a class="btn red" id="modal-booth" href="#" target="_blank" rel="noopener noreferrer">BOOTH ↗ COMING SOON</a>
+</div>
+</div>
+</div>
+
+<script>
+// 作品プレースホルダーのクリックでモーダルを開く
+const modal = document.getElementById('modal');
+const modalView = document.getElementById('modal-view');
+const modalTitle = document.getElementById('modal-title');
+const modalCapTitle = document.getElementById('modal-cap-title');
+const modalCapMemo = document.getElementById('modal-cap-memo');
+const modalBooth = document.getElementById('modal-booth');
+
+document.querySelectorAll('.work.ph').forEach(function (ph) {
+ph.addEventListener('click', function () {
+// プレースホルダーの幾何学グラフィックをそのまま大きく表示
+modalView.innerHTML = '';
+const graphic = ph.querySelector('.ph-graphic').cloneNode(true);
+modalView.appendChild(graphic);
+const title = ph.dataset.title || 'WORK';
+modalTitle.textContent = title;
+modalCapTitle.textContent = title;
+modalCapMemo.textContent = ph.dataset.memo || '';
+modalBooth.href = ph.dataset.booth || '#';
+modal.classList.add('open');
+document.body.style.overflow = 'hidden';
+});
+});
+
+function closeModal() {
+modal.classList.remove('open');
+document.body.style.overflow = '';
+}
+document.getElementById('modal-close').addEventListener('click', closeModal);
+modal.addEventListener('click', function (e) { if (e.target === modal) closeModal();});
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal();});
+</script>
+</body>
+</html>
