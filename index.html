@@ -139,9 +139,9 @@
   }
   .work-body{padding:12px 12px 14px}
   .work-body h3{font-size:clamp(15px,3.8vw,19px);font-weight:900;line-height:1.35}
-  .work-memo{font-size:12.5px;color:#4B5563;margin-top:5px;line-height:1.6}
+  .work-memo{display:block;font-size:12.5px;color:#4B5563;margin-top:5px;line-height:1.6}
   .work-booth{
-    display:inline-block;margin-top:10px;min-height:40px;line-height:40px;padding:0 14px;
+    display:block;margin-top:10px;min-height:40px;line-height:40px;padding:0 14px;text-align:center;
     border:var(--line);font-size:12px;font-weight:800;letter-spacing:.06em;text-decoration:none;
     transition:background .15s,color .15s;
   }
@@ -196,6 +196,58 @@
   .modal--work .btn-ghost{color:var(--ink);border-color:var(--ink)}
   .modal--work .btn-ghost:hover,.modal--work .btn-ghost:active{background:var(--ink);color:var(--white)}
 
+  /* ---------- hamburger + slide menu ---------- */
+  .menu-bar{display:flex;align-items:center;gap:10px;padding-top:14px}
+  .menu-btn{
+    width:52px;min-height:48px;border:var(--line);background:var(--white);
+    font-size:24px;font-weight:900;line-height:1;display:flex;align-items:center;justify-content:center;
+    transition:background .15s,color .15s;
+  }
+  .menu-btn:hover,.menu-btn:active{background:var(--ink);color:var(--yellow)}
+  .menu-bar .menu-tag{font-family:"SF Mono",Consolas,monospace;font-size:11px;font-weight:700;letter-spacing:.12em}
+  .menu-overlay{
+    position:fixed;inset:0;z-index:90;background:rgba(17,18,21,.6);
+    opacity:0;pointer-events:none;transition:opacity .2s;
+  }
+  .menu-overlay.open{opacity:1;pointer-events:auto}
+  .slide-menu{
+    position:fixed;top:0;left:0;bottom:0;z-index:95;width:min(300px,84vw);
+    background:var(--ink);color:var(--white);border-right:2px solid var(--yellow);
+    transform:translateX(-102%);transition:transform .25s ease;
+    display:flex;flex-direction:column;padding:0;
+  }
+  .slide-menu.open{transform:translateX(0)}
+  .slide-menu .menu-head{
+    display:flex;justify-content:space-between;align-items:center;gap:10px;
+    background:var(--yellow);color:var(--ink);padding:12px 16px;
+    font-family:"SF Mono",Consolas,monospace;font-size:12px;font-weight:700;letter-spacing:.08em;
+  }
+  .slide-menu .menu-close{
+    min-width:48px;min-height:40px;border:1.5px solid var(--ink);background:var(--ink);color:var(--yellow);
+    font-family:"SF Mono",Consolas,monospace;font-size:12px;font-weight:700;letter-spacing:.06em;
+    transition:background .15s,color .15s;
+  }
+  .slide-menu .menu-close:hover,.slide-menu .menu-close:active{background:var(--amber);color:var(--ink)}
+  .slide-menu nav{display:flex;flex-direction:column;padding:10px 0}
+  .slide-menu nav a{
+    display:flex;align-items:baseline;gap:12px;padding:14px 18px;min-height:52px;
+    color:var(--white);text-decoration:none;font-weight:900;font-size:16px;letter-spacing:.05em;
+    border-bottom:1px solid rgba(255,255,255,.18);transition:background .15s,color .15s;
+  }
+  .slide-menu nav a .no{font-family:"SF Mono",Consolas,monospace;font-size:12px;color:var(--yellow)}
+  .slide-menu nav a:hover,.slide-menu nav a:active{background:var(--yellow);color:var(--ink)}
+  .slide-menu nav a:hover .no,.slide-menu nav a:active .no{color:var(--ink)}
+  .slide-menu .menu-foot{margin-top:auto;padding:16px 18px;font-family:"SF Mono",Consolas,monospace;font-size:11px;font-weight:700;letter-spacing:.08em;color:#9CA3AF}
+
+  /* ---------- TERMS ---------- */
+  .terms{border:var(--line);background:var(--white);padding:18px 18px 14px;position:relative}
+  .terms ol{list-style:none;margin-top:6px}
+  .terms li{padding:12px 0;border-top:1px dashed #CBD5E1}
+  .terms li:first-child{border-top:none}
+  .terms h3{font-size:clamp(15px,3.8vw,18px);font-weight:900;letter-spacing:.03em}
+  .terms h3 .no{font-family:"SF Mono",Consolas,monospace;font-size:12px;color:var(--ink);margin-right:8px}
+  .terms p{font-size:13px;line-height:1.7;margin-top:4px;color:#374151}
+
   /* ---------- responsive ---------- */
   @media (max-width:768px){
     .wrap{padding:0 10px 40px}
@@ -221,6 +273,24 @@
 </head>
 <body>
 <div class="wrap">
+
+  <!-- HAMBURGER MENU -->
+  <div class="menu-bar">
+    <button class="menu-btn" id="menuBtn" type="button" aria-label="メニューを開く" aria-haspopup="true" aria-controls="slideMenu">≡</button>
+    <span class="menu-tag">MENU // ARAMO</span>
+  </div>
+  <div class="menu-overlay" id="menuOverlay"></div>
+  <aside class="slide-menu" id="slideMenu" aria-label="サイトメニュー">
+    <div class="menu-head"><span>MENU // ARAMO</span><button class="menu-close" id="menuClose" type="button">CLOSE [×]</button></div>
+    <nav>
+      <a href="#top"><span class="no">01</span>TOP</a>
+      <a href="#works"><span class="no">02</span>WORKS</a>
+      <a href="#history"><span class="no">03</span>HISTORY</a>
+      <a href="#links"><span class="no">04</span>LINKS</a>
+      <a href="#terms"><span class="no">05</span>TERMS</a>
+    </nav>
+    <p class="menu-foot">ARAMO / あらも — 3D MODELING / BLENDER</p>
+  </aside>
 
   <!-- 01 // TOP TAB BAR -->
   <nav class="tabs" aria-label="セクションナビゲーション">
@@ -265,14 +335,14 @@
     <a class="tile tile-black dotmatrix" href="https://x.com/aramon_purin" target="_blank" rel="noopener">
       <span class="eyebrow">SOCIAL + X</span>
       <h3>@aramon_purin</h3>
-      <p>制作進捗（WIP）や作品の公開はXで発信中。フォローしてね。</p>
+      <p>制作進捗（WIP）および新作情報をXにて公開中。</p>
       <span class="go">OPEN X ↗</span>
     </a>
     <!-- EDIT: BOOTH TILE — ショップURLは href="https://aramon.booth.pm" を書き換え -->
     <a class="tile tile-yellow dotmatrix" href="https://aramon.booth.pm" target="_blank" rel="noopener">
       <span class="eyebrow">SHOP + BOOTH</span>
       <h3>BOOTH SHOP</h3>
-      <p>オリジナル3Dモデルの販売ショップはこちら。チェックしてみてね。</p>
+      <p>オリジナル3Dモデルの配布・販売ショップ。</p>
       <span class="go">OPEN SHOP ↗</span>
     </a>
   </section>
@@ -301,11 +371,35 @@
     </div>
   </section>
 
+  <!-- 05 // TERMS -->
+  <div class="sec-head" id="terms"><h2>TERMS</h2><span>05 // 利用規約</span></div>
+  <section class="terms dotmatrix" aria-label="利用規約">
+    <!-- EDIT: TERMS — 利用規約の条文は下のリストを書き換え -->
+    <ol>
+      <li>
+        <h3><span class="no">01</span>著作権</h3>
+        <p>本サイトに掲載されている画像・3Dモデルデータの著作権は、すべて制作者「あらも（ARAMO）」に帰属。</p>
+      </li>
+      <li>
+        <h3><span class="no">02</span>禁止事項</h3>
+        <p>掲載画像およびデータの無断転載、自作発言、再配布（二次配布）、生成AIの学習データへの利用を一切禁止。</p>
+      </li>
+      <li>
+        <h3><span class="no">03</span>BOOTH販売モデル</h3>
+        <p>BOOTHにて配布・販売する3Dモデルの利用範囲（個人利用・改変・配信での使用等）は、各商品ページ記載の個別規約を優先。</p>
+      </li>
+      <li>
+        <h3><span class="no">04</span>免責事項</h3>
+        <p>本サイトの内容および利用規約は、予告なく変更・更新される場合あり。</p>
+      </li>
+    </ol>
+  </section>
+
   <!-- SEC.01 // WORKS -->
   <div class="sec-head" id="works"><h2>WORKS</h2><span>SEC.01 // GALLERY</span></div>
   <section class="works" aria-label="作品一覧">
     <!-- EDIT: WORK 01 — タイトル・制作メモ・プレースホルダーの色や形を書き換え。画像に差し替えるときは .work-thumb の中身を <img> に置き換え -->
-    <button class="work-card" type="button" data-title="STUDY // CUBE &amp; SPHERE" data-memo="Blenderの基本操作を覚えた最初の練習作。プリミティブの組み合わせとライティングを学んだよ。" data-year="2025">
+    <button class="work-card" type="button" data-title="STUDY // CUBE &amp; SPHERE" data-memo="基本操作習得のための習作。プリミティブの構成とライティングの検証。" data-year="2025">
       <span class="work-thumb">
         <span class="work-num">WORK 01</span><span class="work-year">2025</span>
         <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -318,12 +412,12 @@
       </span>
       <span class="work-body">
         <h3>STUDY // CUBE &amp; SPHERE</h3>
-        <span class="work-memo">Blenderの基本操作を覚えた最初の練習作。プリミティブの組み合わせとライティングを学んだよ。</span>
+        <span class="work-memo">基本操作習得のための習作。プリミティブの構成とライティングの検証。</span>
         <a class="work-booth" href="https://aramon.booth.pm" target="_blank" rel="noopener" onclick="event.stopPropagation()">BOOTH ↗</a>
       </span>
     </button>
     <!-- EDIT: WORK 02 -->
-    <button class="work-card" type="button" data-title="ORIGINAL CHARACTER" data-memo="はじめてのオリジナルキャラクター。シルエットと表情を意識してモデリングしたよ。" data-year="2026">
+    <button class="work-card" type="button" data-title="ORIGINAL CHARACTER" data-memo="初のオリジナルキャラクターモデル。シルエットと表情の造形を重視。" data-year="2026">
       <span class="work-thumb">
         <span class="work-num">WORK 02</span><span class="work-year">2026</span>
         <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -338,12 +432,12 @@
       </span>
       <span class="work-body">
         <h3>ORIGINAL CHARACTER</h3>
-        <span class="work-memo">はじめてのオリジナルキャラクター。シルエットと表情を意識してモデリングしたよ。</span>
+        <span class="work-memo">初のオリジナルキャラクターモデル。シルエットと表情の造形を重視。</span>
         <a class="work-booth" href="https://aramon.booth.pm" target="_blank" rel="noopener" onclick="event.stopPropagation()">BOOTH ↗</a>
       </span>
     </button>
     <!-- EDIT: WORK 03 -->
-    <button class="work-card" type="button" data-title="ROOM // SMALL WORLD" data-memo="小さな部屋のジオラマ。家具と小物の配置で世界観を作る練習をしたよ。" data-year="2026">
+    <button class="work-card" type="button" data-title="ROOM // SMALL WORLD" data-memo="小規模な室内ジオラマ。家具および小物のレイアウトによる空間構成。" data-year="2026">
       <span class="work-thumb">
         <span class="work-num">WORK 03</span><span class="work-year">2026</span>
         <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -357,12 +451,12 @@
       </span>
       <span class="work-body">
         <h3>ROOM // SMALL WORLD</h3>
-        <span class="work-memo">小さな部屋のジオラマ。家具と小物の配置で世界観を作る練習をしたよ。</span>
+        <span class="work-memo">小規模な室内ジオラマ。家具および小物のレイアウトによる空間構成。</span>
         <a class="work-booth" href="https://aramon.booth.pm" target="_blank" rel="noopener" onclick="event.stopPropagation()">BOOTH ↗</a>
       </span>
     </button>
     <!-- EDIT: WORK 04 -->
-    <button class="work-card" type="button" data-title="ACCESSORY // CHARM" data-memo="BOOTH販売予定のアクセサリー。ちいさくてかわいいを詰め込んだよ。" data-year="2026">
+    <button class="work-card" type="button" data-title="ACCESSORY // CHARM" data-memo="BOOTH販売予定のオリジナルアクセサリーモデル。" data-year="2026">
       <span class="work-thumb">
         <span class="work-num">WORK 04</span><span class="work-year">2026</span>
         <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -377,7 +471,7 @@
       </span>
       <span class="work-body">
         <h3>ACCESSORY // CHARM</h3>
-        <span class="work-memo">BOOTH販売予定のアクセサリー。ちいさくてかわいいを詰め込んだよ。</span>
+        <span class="work-memo">BOOTH販売予定のオリジナルアクセサリーモデル。</span>
         <a class="work-booth" href="https://aramon.booth.pm" target="_blank" rel="noopener" onclick="event.stopPropagation()">BOOTH ↗</a>
       </span>
     </button>
@@ -446,6 +540,31 @@
   window.addEventListener("scroll", onScroll, {passive:true});
   onScroll();
 
+  /* --- slide menu --- */
+  var menuBtn = document.getElementById("menuBtn");
+  var menuClose = document.getElementById("menuClose");
+  var slideMenu = document.getElementById("slideMenu");
+  var menuOverlay = document.getElementById("menuOverlay");
+  function openMenu(){
+    lastFocus = document.activeElement;
+    slideMenu.classList.add("open");
+    menuOverlay.classList.add("open");
+    document.body.style.overflow = "hidden";
+    menuClose.focus();
+  }
+  function closeMenu(){
+    slideMenu.classList.remove("open");
+    menuOverlay.classList.remove("open");
+    document.body.style.overflow = "";
+    if(lastFocus && lastFocus.focus){ lastFocus.focus(); }
+  }
+  menuBtn.addEventListener("click", openMenu);
+  menuClose.addEventListener("click", closeMenu);
+  menuOverlay.addEventListener("click", closeMenu);
+  slideMenu.querySelectorAll("nav a").forEach(function(a){
+    a.addEventListener("click", closeMenu);
+  });
+
   /* --- generic overlay open/close (outside tap + Esc) --- */
   var lastFocus = null;
   function openOverlay(ov, focusEl){
@@ -466,6 +585,7 @@
   document.addEventListener("keydown", function(e){
     if(e.key === "Escape"){
       document.querySelectorAll(".overlay.open").forEach(function(ov){ closeOverlay(ov); });
+      if(slideMenu.classList.contains("open")){ closeMenu(); }
     }
   });
 
