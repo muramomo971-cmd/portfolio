@@ -4,557 +4,639 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ARAMO / あらも — 3D MODELING / BLENDER</title>
-<!--
-============================================================
-ARAMO PORTFOLIO — 編集ガイド（EDIT GUIDE）
-============================================================
-は <header class="hero"> 内の
-<!-- EDIT: CREATOR INFO --> コメントを参照。
-は <!-- EDIT: X LINK --> の href とテキストを書き換え。
-は <!-- EDIT: BOOTH LINK --> の href を書き換え
-（準備中の間は href="#" のまま COMING SOON 表示）。
-は <!-- EDIT: WORK 01〜04 --> の各カード内
-（タイトル / 制作メモ / BOOTHリンク / プレースホルダーの色・形）を書き換え。
-画像を差し替えるときは.ph-graphic の中身を <img> に置き換えるだけ。
-は <!-- EDIT: HISTORY --> のタイムライン項目を書き換え。
-は <!-- EDIT: SPEC TABLE --> の表を書き換え。
-============================================================
--->
+<meta name="description" content="あらも (ARAMO) の Blender 3D ポートフォリオサイト。オリジナル3Dモデルの作品紹介と BOOTH・X へのリンク。">
+<!-- EDIT: CREATOR INFO — クリエイター名・肩書きは body 内の HERO セクションで書き換え -->
+<!-- EDIT: X LINK — X の URL は https://x.com/aramon_purin（body 内のリンク 3 か所すべて統一） -->
+<!-- EDIT: BOOTH LINK — BOOTH の URL は https://aramon.booth.pm（body 内のリンク 3 か所すべて統一） -->
 <style>
-/* ============ TOKENS ============ */
-:root{
---bg:#EAEAEA; /* コンクリート・ライトグレー */
---ink:#111111; /* 黒 */
---red:#E63222; /* 鮮烈なレッド */
---amber:#F59E0B; /* アンバー */
---white:#FFFFFF;
---line:1px solid var(--ink);
---mono:"Courier New",ui-monospace,Menlo,Consolas,monospace;
---sans:"Arial Black","Helvetica Neue",Arial,sans-serif;
-}
-*{margin:0;padding:0;box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{
-background:var(--bg);
-color:var(--ink);
-font-family:var(--sans);
-line-height:1.5;
--webkit-text-size-adjust:100%;
-}
-a{color:inherit;text-decoration:none}
-img{max-width:100%;display:block}
+  :root{
+    --bg:#F2F8FB; --white:#FFFFFF; --ink:#0F293A; --ink-soft:#3D5A6B;
+    --aqua:#1CA3B8; --aqua-deep:#0E7C90; --aqua-pale:#DDF2F6;
+    --gold:#EAB308; --gold-pale:#FDF3D0; --coral:#F43F5E;
+    --line:rgba(28,163,184,.35); --line-gold:rgba(234,179,8,.55);
+    --radius:18px; --radius-sm:12px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  html,body{max-width:100%;overflow-x:hidden}
+  body{
+    font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif;
+    color:var(--ink); background:var(--bg); line-height:1.7; -webkit-text-size-adjust:100%;
+    background-image:radial-gradient(rgba(28,163,184,.10) 1.2px, transparent 1.3px);
+    background-size:26px 26px;
+  }
+  img,svg{max-width:100%;display:block}
+  a{color:inherit}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px;width:100%}
 
-/* ============ GRID SHELL ============ */
-.shell{max-width:1200px;margin:0 auto;border-left:var(--line);border-right:var(--line)}
-.row{border-bottom:var(--line);display:flex;flex-wrap:wrap}
-.cell{padding:16px 20px;border-right:var(--line)}
-.cell:last-child{border-right:none}
+  /* ---------- HUD top bar ---------- */
+  .hud{
+    display:flex;justify-content:space-between;align-items:center;gap:12px;
+    padding:10px 24px;font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+    font-size:11px;letter-spacing:.14em;color:var(--aqua-deep);
+    border-bottom:1px solid var(--line);background:rgba(255,255,255,.72);
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    position:sticky;top:0;z-index:50;
+  }
+  .hud .dot-live{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--coral);margin-right:6px;vertical-align:middle}
 
-/* ============ HUD BAR ============ */
-.hud{
-display:flex;justify-content:space-between;align-items:center;
-padding:8px 16px;border-bottom:var(--line);
-font-family:var(--mono);font-size:11px;letter-spacing:.12em;
-background:var(--ink);color:var(--bg);text-transform:uppercase;
-}
-.hud.dot{color:var(--red)}
-.hud.blink{animation:blink 1.2s steps(2) infinite}
-@keyframes blink{50%{opacity:0}}
+  /* ---------- geometric tile band (diamond + star) ---------- */
+  .tile-band{height:34px;overflow:hidden;border-bottom:1px solid var(--line);background:var(--white)}
+  .tile-band svg{width:100%;height:34px;display:block}
 
-/* ============ RULER ============ */
-.ruler{
-height:18px;border-bottom:var(--line);
-background-image:repeating-linear-gradient(90deg,var(--ink) 0 1px,transparent 1px 40px);
-position:relative;
-}
-.ruler::after{
-content:"";position:absolute;left:0;right:0;bottom:0;height:6px;
-background-image:repeating-linear-gradient(90deg,var(--ink) 0 1px,transparent 1px 8px);
-opacity:.5;
-}
+  /* ---------- HERO ---------- */
+  .hero{position:relative;padding:64px 0 56px;overflow:hidden}
+  .hero .mesh{
+    position:absolute;inset:0;pointer-events:none;opacity:.5;
+    background-image:
+      linear-gradient(rgba(28,163,184,.12) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(28,163,184,.12) 1px, transparent 1px);
+    background-size:56px 56px;
+    -webkit-mask-image:radial-gradient(ellipse 90% 90% at 50% 40%, #000 30%, transparent 75%);
+            mask-image:radial-gradient(ellipse 90% 90% at 50% 40%, #000 30%, transparent 75%);
+  }
+  .bubble{position:absolute;border-radius:50%;background:rgba(255,255,255,.85);border:1px solid var(--line);pointer-events:none}
+  .bubble.b1{width:120px;height:120px;top:8%;left:4%}
+  .bubble.b2{width:64px;height:64px;top:16%;right:7%;background:rgba(221,242,246,.9)}
+  .bubble.b3{width:34px;height:34px;bottom:12%;left:12%;background:rgba(253,243,208,.9);border-color:var(--line-gold)}
+  .bubble.b4{width:88px;height:88px;bottom:6%;right:10%}
+  .bubble.b5{width:18px;height:18px;top:52%;left:46%;background:rgba(244,63,94,.14);border-color:rgba(244,63,94,.4)}
+  .hero-inner{position:relative;display:grid;grid-template-columns:1.5fr 1fr;gap:40px;align-items:center}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:8px;font-family:"SFMono-Regular",Consolas,monospace;
+    font-size:12px;letter-spacing:.22em;color:var(--aqua-deep);
+    border:1px solid var(--line);border-radius:999px;padding:6px 14px;background:rgba(255,255,255,.8);
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  }
+  .eyebrow .star{color:var(--gold)}
+  h1.logo{
+    font-family:"Arial Black","Helvetica Neue",Arial,sans-serif;font-weight:900;
+    font-size:clamp(3rem, 11vw, 7.2rem);line-height:.95;letter-spacing:.02em;margin:20px 0 6px;
+    color:var(--ink);white-space:nowrap;
+  }
+  h1.logo .accent{color:var(--aqua)}
+  h1.logo .gold-dot{color:var(--gold)}
+  .logo-jp{font-size:clamp(1.15rem, 3.4vw, 1.9rem);font-weight:700;letter-spacing:.42em;color:var(--ink-soft)}
+  .logo-jp .coral{color:var(--coral)}
+  .hero-sub{margin-top:18px;font-size:15px;color:var(--ink-soft);max-width:520px}
+  .hero-sub b{color:var(--aqua-deep)}
+  .hero-btns{display:flex;gap:14px;margin-top:28px;flex-wrap:wrap}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:10px;
+    min-height:52px;padding:12px 26px;border-radius:999px;text-decoration:none;
+    font-weight:700;font-size:15px;letter-spacing:.04em;line-height:1.3;
+    border:1px solid transparent;transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .btn:active{transform:scale(.97)}
+  .btn-x{background:var(--ink);color:#fff;box-shadow:0 8px 20px rgba(15,41,58,.18)}
+  .btn-x:hover{box-shadow:0 12px 26px rgba(15,41,58,.28)}
+  .btn-booth{
+    background:rgba(255,255,255,.75);color:var(--aqua-deep);border-color:var(--aqua);
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    box-shadow:0 8px 20px rgba(28,163,184,.12);
+  }
+  .btn-booth:hover{border-color:var(--gold);color:#8A6D00}
+  .btn .handle{font-family:"SFMono-Regular",Consolas,monospace;font-weight:400;font-size:13px;opacity:.85}
+  .hero-note{margin-top:14px;font-size:12px;letter-spacing:.12em;color:var(--ink-soft);font-family:"SFMono-Regular",Consolas,monospace}
 
-/* ============ CHECKER BAND ============ */
-.checker{
-height:22px;border-bottom:var(--line);
-background-image:
-linear-gradient(45deg,var(--ink) 25%,transparent 25%,transparent 75%,var(--ink) 75%),
-linear-gradient(45deg,var(--ink) 25%,transparent 25%,transparent 75%,var(--ink) 75%);
-background-size:22px 22px;background-position:0 0,11px 11px;
-background-color:var(--white);
-}
+  /* icon frame */
+  .icon-frame{
+    position:relative;border:1px solid var(--line);border-radius:var(--radius);
+    background:rgba(255,255,255,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    padding:26px 22px 20px;text-align:center;box-shadow:0 16px 40px rgba(15,41,58,.08);
+  }
+  .icon-frame::before,.icon-frame::after{
+    content:"";position:absolute;width:22px;height:22px;border:2px solid var(--gold);pointer-events:none;
+  }
+  .icon-frame::before{top:-2px;left:-2px;border-right:none;border-bottom:none;border-radius:18px 0 0 0}
+  .icon-frame::after{bottom:-2px;right:-2px;border-left:none;border-top:none;border-radius:0 0 18px 0}
+  .icon-frame .frame-tag{
+    position:absolute;top:-11px;left:50%;transform:translateX(-50%);
+    background:var(--aqua);color:#fff;font-family:"SFMono-Regular",Consolas,monospace;
+    font-size:10px;letter-spacing:.2em;padding:3px 12px;border-radius:999px;white-space:nowrap;
+  }
+  .avatar{
+    width:148px;height:148px;margin:6px auto 14px;border-radius:50%;
+    background:linear-gradient(135deg,#DDF2F6 0%,#FFFFFF 45%,#FDF3D0 100%);
+    border:1px solid var(--line);display:flex;align-items:center;justify-content:center;
+    font-size:64px;color:var(--aqua);position:relative;overflow:hidden;
+  }
+  .avatar svg{width:84px;height:84px}
+  .icon-frame .name{font-weight:900;font-size:20px;letter-spacing:.06em}
+  .icon-frame .role{font-family:"SFMono-Regular",Consolas,monospace;font-size:11px;letter-spacing:.18em;color:var(--aqua-deep);margin-top:4px}
+  .icon-frame .mini-dots{display:flex;justify-content:center;gap:8px;margin-top:14px}
+  .icon-frame .mini-dots span{width:9px;height:9px;border-radius:50%;border:1px solid var(--line)}
+  .icon-frame .mini-dots span:nth-child(1){background:var(--aqua)}
+  .icon-frame .mini-dots span:nth-child(2){background:var(--gold)}
+  .icon-frame .mini-dots span:nth-child(3){background:var(--coral)}
 
-/* ============ SECTION HEADINGS ============ */
-.sec-head{
-display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;
-padding:20px;border-bottom:var(--line);
-}
-.sec-head h2{
-font-size:clamp(26px,5vw,44px);line-height:1;letter-spacing:.02em;
-text-transform:uppercase;font-weight:900;
-}
-.sec-head h2.accent{color:var(--red)}
-.sec-head.mono{
-font-family:var(--mono);font-size:12px;letter-spacing:.15em;
-background:var(--ink);color:var(--bg);padding:3px 8px;
-}
-.sec-head.note{font-family:var(--mono);font-size:11px;letter-spacing:.1em;opacity:.7}
+  /* ---------- section common ---------- */
+  section{padding:56px 0}
+  .sec-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:8px}
+  .sec-no{font-family:"SFMono-Regular",Consolas,monospace;font-size:12px;letter-spacing:.2em;color:var(--aqua-deep)}
+  .sec-title{font-family:"Arial Black","Helvetica Neue",Arial,sans-serif;font-weight:900;font-size:clamp(1.6rem,5vw,2.4rem);letter-spacing:.03em;line-height:1.2}
+  .sec-title .gold-dot{color:var(--gold)}
+  .sec-rule{height:1px;background:var(--line);margin:14px 0 28px;position:relative}
+  .sec-rule::after{content:"✦";position:absolute;right:0;top:-11px;color:var(--gold);font-size:16px;background:var(--bg);padding-left:8px}
+  .sec-lead{color:var(--ink-soft);font-size:14px;margin-bottom:28px;max-width:640px}
 
-/* ============ HERO ============ */
-.hero{display:grid;grid-template-columns:1fr 320px;border-bottom:var(--line)}
-.hero-main{padding:28px 24px;border-right:var(--line);position:relative;overflow:hidden}
-.hero-kicker{font-family:var(--mono);font-size:12px;letter-spacing:.2em;margin-bottom:14px}
-.hero-kicker b{color:var(--red)}
-.hero-logo{
-font-size:clamp(64px,13vw,148px);line-height:.9;font-weight:900;
-letter-spacing:.01em;text-transform:uppercase;
-}
-.hero-logo.jp{
-display:block;font-size:clamp(28px,5vw,52px);letter-spacing:.3em;
-color:var(--white);-webkit-text-stroke:2px var(--ink);
-}
-.hero-logo.red{color:var(--red)}
-.hero-sub{
-margin-top:18px;font-family:var(--mono);font-size:13px;letter-spacing:.18em;
-}
-.hero-sub.tag{
-display:inline-block;background:var(--amber);padding:2px 8px;
-border:var(--line);margin-right:6px;
-}
-.hero-links{display:flex;gap:0;margin-top:24px;flex-wrap:wrap}
-.btn{
-display:inline-flex;align-items:center;gap:8px;
-font-family:var(--mono);font-size:13px;font-weight:700;letter-spacing:.12em;
-padding:12px 18px;border:var(--line);background:var(--white);
-cursor:pointer;text-transform:uppercase;transition:transform.08s ease;
-}
-.btn:hover{transform:translate(-2px,-2px);box-shadow:3px 3px 0 var(--ink)}
-.btn:active{transform:translate(0,0);box-shadow:none}
-.btn.red{background:var(--red);color:var(--white)}
-.btn.black{background:var(--ink);color:var(--bg)}
-.btn.arrow{font-size:15px}
-/* HERO 右：アイコン枠＋ワイヤーフレーム地球儀 */
-.hero-side{padding:24px;display:flex;flex-direction:column;gap:16px;align-items:center;justify-content:center}
-.avatar-frame{
-width:180px;height:180px;border:var(--line);background:var(--white);
-display:flex;align-items:center;justify-content:center;position:relative;
-}
-.avatar-frame::before,.avatar-frame::after{
-content:"+";position:absolute;font-family:var(--mono);font-size:20px;color:var(--red);
-}
-.avatar-frame::before{top:-12px;left:-8px}
-.avatar-frame::after{bottom:-12px;right:-8px}
-.avatar-frame.face{
-font-size:88px;line-height:1;
-}
-.avatar-frame.cap{
-position:absolute;bottom:0;left:0;right:0;background:var(--ink);color:var(--bg);
-font-family:var(--mono);font-size:10px;letter-spacing:.15em;text-align:center;padding:4px;
-}
-.globe{width:180px;height:180px}
-.hero-side.coord{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-align:center}
+  /* ---------- WORKS ---------- */
+  .works-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:24px}
+  .work-card{
+    border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;
+    background:rgba(255,255,255,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    box-shadow:0 10px 28px rgba(15,41,58,.06);transition:transform .18s ease, box-shadow .18s ease;
+    display:flex;flex-direction:column;
+  }
+  .work-card:hover{transform:translateY(-4px);box-shadow:0 18px 36px rgba(15,41,58,.12)}
+  .work-thumb{position:relative;aspect-ratio:4/3;cursor:pointer;overflow:hidden;border-bottom:1px solid var(--line)}
+  .work-thumb .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+  .work-thumb .ph svg{width:100%;height:100%}
+  .work-thumb .zoom{
+    position:absolute;right:12px;bottom:12px;background:rgba(255,255,255,.9);border:1px solid var(--line);
+    border-radius:999px;padding:6px 12px;font-family:"SFMono-Regular",Consolas,monospace;font-size:11px;
+    letter-spacing:.12em;color:var(--aqua-deep);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  }
+  .work-meta{
+    display:flex;justify-content:space-between;align-items:center;gap:10px;
+    padding:14px 18px 0;font-family:"SFMono-Regular",Consolas,monospace;font-size:12px;letter-spacing:.14em;
+  }
+  .work-meta .no{color:var(--aqua-deep);font-weight:700}
+  .work-meta .year{color:var(--ink-soft);border:1px solid var(--line-gold);border-radius:999px;padding:2px 10px;background:var(--gold-pale)}
+  .work-body{padding:10px 18px 18px;display:flex;flex-direction:column;gap:8px;flex:1}
+  .work-title{font-size:19px;font-weight:900;letter-spacing:.03em;line-height:1.4}
+  .work-memo{font-size:14px;color:var(--ink-soft);flex:1}
+  .work-tags{display:flex;gap:8px;flex-wrap:wrap}
+  .work-tags span{
+    font-size:11px;letter-spacing:.08em;border:1px solid var(--line);border-radius:999px;
+    padding:3px 10px;color:var(--aqua-deep);background:var(--aqua-pale);
+  }
+  .work-link{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;
+    margin-top:12px;padding:10px 18px;border-radius:12px;text-decoration:none;font-weight:700;font-size:14px;
+    color:var(--aqua-deep);border:1px solid var(--aqua);background:rgba(255,255,255,.85);
+  }
+  .work-link:hover{border-color:var(--gold);color:#8A6D00}
 
-/* ============ WORKS ============ */
-.works-grid{
-display:grid;grid-template-columns:repeat(4,1fr);
-border-bottom:var(--line);
-}
-.work{border-right:var(--line);display:flex;flex-direction:column;min-width:0}
-.work:last-child{border-right:none}
-.work.ph{
-aspect-ratio:4/3;border-bottom:var(--line);cursor:pointer;
-display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;
-}
-.work.ph:hover.zoom{opacity:1}
-.work.ph.zoom{
-position:absolute;inset:0;background:rgba(17,17,17,.55);color:#fff;
-display:flex;align-items:center;justify-content:center;
-font-family:var(--mono);font-size:12px;letter-spacing:.2em;opacity:0;transition:opacity.15s;
-}
-.work.body{padding:14px;display:flex;flex-direction:column;gap:8px;flex:1}
-.work.no{font-family:var(--mono);font-size:11px;letter-spacing:.15em;color:var(--red)}
-.work h3{font-size:17px;line-height:1.25;text-transform:uppercase}
-.work.memo{font-family:var(--mono);font-size:12px;line-height:1.6;opacity:.85}
-.work.spacer{flex:1}
-.work.btn{justify-content:center;padding:9px 10px;font-size:12px}
-/* プレースホルダーの幾何学グラフィック（外部画像不使用） */
-.ph-graphic{width:100%;height:100%;position:relative}
-.ph-1{background:repeating-linear-gradient(45deg,var(--amber) 0 14px,var(--white) 14px 28px)}
-.ph-1::after{content:"";position:absolute;inset:22%;border:3px solid var(--ink);border-radius:50%;background:var(--red)}
-.ph-2{background:var(--red)}
-.ph-2::after{content:"";position:absolute;inset:0;background:
-radial-gradient(circle at 30% 30%,var(--white) 0 12%,transparent 13%),
-radial-gradient(circle at 70% 65%,var(--amber) 0 18%,transparent 19%)}
-.ph-3{background:conic-gradient(from 0deg,var(--ink) 0 25%,var(--white) 0 50%,var(--ink) 0 75%,var(--white) 0)}
-.ph-3::after{content:"";position:absolute;inset:30%;background:var(--bg);border:var(--line);transform:rotate(45deg)}
-.ph-4{background:linear-gradient(180deg,var(--white) 0 50%,var(--ink) 50% 100%)}
-.ph-4::after{content:"";position:absolute;left:50%;top:8%;bottom:8%;width:3px;background:var(--amber);transform:translateX(-50%)}
+  /* ---------- HISTORY & SPEC ---------- */
+  .history-spec{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+  .panel{
+    border:1px solid var(--line);border-radius:var(--radius);
+    background:rgba(255,255,255,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    box-shadow:0 10px 28px rgba(15,41,58,.06);padding:26px 24px;
+  }
+  .panel h3{font-size:17px;font-weight:900;letter-spacing:.06em;margin-bottom:20px;display:flex;align-items:center;gap:10px}
+  .panel h3 .mark{color:var(--gold)}
+  .timeline{list-style:none;position:relative;padding-left:26px}
+  .timeline::before{content:"";position:absolute;left:7px;top:6px;bottom:6px;width:1px;background:var(--line)}
+  .timeline li{position:relative;padding-bottom:24px}
+  .timeline li:last-child{padding-bottom:0}
+  .timeline li::before{
+    content:"";position:absolute;left:-26px;top:5px;width:15px;height:15px;transform:rotate(45deg);
+    background:var(--white);border:2px solid var(--aqua);
+  }
+  .timeline li.hot::before{background:var(--gold);border-color:var(--gold)}
+  .timeline .date{font-family:"SFMono-Regular",Consolas,monospace;font-size:13px;font-weight:700;letter-spacing:.12em;color:var(--aqua-deep)}
+  .timeline .date .soon{color:var(--coral)}
+  .timeline p{font-size:14px;margin-top:4px}
+  .spec-table{width:100%;border-collapse:collapse;font-size:14px}
+  .spec-table th,.spec-table td{padding:12px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  .spec-table tr:last-child th,.spec-table tr:last-child td{border-bottom:none}
+  .spec-table th{
+    width:38%;font-family:"SFMono-Regular",Consolas,monospace;font-size:11px;letter-spacing:.16em;
+    color:var(--aqua-deep);font-weight:700;padding-right:14px;
+  }
+  .spec-table td b{color:var(--ink)}
+  .spec-pill{
+    display:inline-block;background:var(--aqua);color:#fff;border-radius:999px;
+    font-size:12px;font-weight:700;padding:2px 12px;letter-spacing:.06em;
+  }
 
-/* ============ HISTORY & SPEC ============ */
-.history-spec{display:grid;grid-template-columns:1.2fr 1fr;border-bottom:var(--line)}
-.timeline{border-right:var(--line);padding:20px}
-.tl-item{display:grid;grid-template-columns:96px 1fr;gap:14px;padding:14px 0;border-bottom:1px dashed var(--ink)}
-.tl-item:last-child{border-bottom:none}
-.tl-item.date{font-family:var(--mono);font-size:14px;font-weight:700;color:var(--red);letter-spacing:.05em}
-.tl-item.txt{font-size:14px;line-height:1.6}
-.tl-item.txt.soon{font-family:var(--mono);font-size:11px;background:var(--ink);color:var(--bg);padding:2px 6px;letter-spacing:.1em}
-.spec{padding:20px}
-.spec table{width:100%;border-collapse:collapse;font-size:14px}
-.spec th,.spec td{border:var(--line);padding:10px 12px;text-align:left}
-.spec th{font-family:var(--mono);font-size:11px;letter-spacing:.15em;background:var(--ink);color:var(--bg);text-transform:uppercase}
-.spec td{font-family:var(--mono);font-size:13px}
-.spec.stars{color:var(--amber);letter-spacing:.2em}
+  /* ---------- SHOP & SOCIAL ---------- */
+  .shop-social{display:grid;grid-template-columns:1.35fr 1fr;gap:24px}
+  .shop-card,.social-card{
+    border-radius:var(--radius);overflow:hidden;position:relative;
+    border:1px solid var(--line);box-shadow:0 10px 28px rgba(15,41,58,.06);
+    display:flex;flex-direction:column;
+  }
+  .shop-card{background:var(--white)}
+  .shop-card .tile-top{height:44px;border-bottom:1px solid var(--line)}
+  .shop-card .tile-top svg{width:100%;height:44px;display:block}
+  .shop-body{padding:26px 24px 28px;display:flex;flex-direction:column;gap:12px;flex:1}
+  .shop-body .label{font-family:"SFMono-Regular",Consolas,monospace;font-size:11px;letter-spacing:.22em;color:var(--aqua-deep)}
+  .shop-body h3{font-size:clamp(1.35rem,4.4vw,1.8rem);font-weight:900;line-height:1.35;letter-spacing:.03em}
+  .shop-body h3 .gold-dot{color:var(--gold)}
+  .shop-body p{font-size:14px;color:var(--ink-soft)}
+  .shop-body .btn{margin-top:auto}
+  .social-card{
+    background:linear-gradient(160deg,#EAF7FA 0%,#FFFFFF 55%,#FDF3D0 100%);
+    padding:26px 24px 28px;
+  }
+  .social-card .x-mark{
+    width:52px;height:52px;border-radius:14px;background:var(--ink);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-weight:900;font-size:24px;margin-bottom:16px;
+  }
+  .social-card h3{font-size:19px;font-weight:900;letter-spacing:.03em;line-height:1.4}
+  .social-card p{font-size:14px;color:var(--ink-soft);margin:10px 0 16px}
+  .social-card .id-line{
+    font-family:"SFMono-Regular",Consolas,monospace;font-size:14px;letter-spacing:.06em;
+    border:1px dashed var(--line);border-radius:10px;padding:10px 14px;margin-bottom:16px;
+    background:rgba(255,255,255,.7);word-break:break-all;
+  }
+  .social-card .id-line b{color:var(--aqua-deep)}
+  .wip-chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+  .wip-chips span{font-size:11px;letter-spacing:.08em;border:1px solid var(--line-gold);background:var(--gold-pale);border-radius:999px;padding:3px 10px;color:#8A6D00}
 
-/* ============ SHOP & SOCIAL ============ */
-.shop-social{display:grid;grid-template-columns:1.4fr 1fr;border-bottom:var(--line)}
-.booth-banner{
-border-right:var(--line);padding:28px 24px;position:relative;overflow:hidden;
-background:var(--red);color:var(--white);
-}
-.booth-banner h3{font-size:clamp(34px,6vw,64px);line-height:.95;text-transform:uppercase}
-.booth-banner p{font-family:var(--mono);font-size:13px;margin-top:14px;letter-spacing:.08em;line-height:1.7}
-.booth-banner.btn{margin-top:20px;background:var(--white);color:var(--ink)}
-.booth-banner.stamp{
-position:absolute;top:18px;right:18px;border:3px solid var(--white);
-padding:6px 12px;font-family:var(--mono);font-size:12px;letter-spacing:.2em;
-transform:rotate(6deg);
-}
-.x-card{padding:24px;display:flex;flex-direction:column;gap:14px}
-.x-card h3{font-size:22px;text-transform:uppercase}
-.x-card p{font-family:var(--mono);font-size:13px;line-height:1.7}
-.x-card.handle{
-font-family:var(--mono);font-size:16px;font-weight:700;letter-spacing:.05em;
-border:var(--line);padding:10px 12px;background:var(--white);
-}
-.x-card.wip-list{list-style:none;font-family:var(--mono);font-size:12px;line-height:2}
-.x-card.wip-list li::before{content:"✦ ";color:var(--red)}
+  /* ---------- footer ---------- */
+  footer{border-top:1px solid var(--line);background:rgba(255,255,255,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+  .foot-inner{
+    display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
+    padding:22px 24px;font-family:"SFMono-Regular",Consolas,monospace;font-size:11px;
+    letter-spacing:.14em;color:var(--ink-soft);
+  }
+  .foot-inner .star{color:var(--gold)}
 
-/* ============ FOOTER ============ */
-footer{padding:18px 20px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
-font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase}
-footer.top-link{color:var(--red);font-weight:700}
+  /* ---------- modal ---------- */
+  .modal{
+    position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;
+    background:rgba(15,41,58,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:20px;
+  }
+  .modal.open{display:flex}
+  .modal-box{
+    background:var(--white);border-radius:var(--radius);border:1px solid var(--line);
+    max-width:720px;width:100%;overflow:hidden;box-shadow:0 30px 60px rgba(0,0,0,.3);
+  }
+  .modal-box .modal-thumb{aspect-ratio:4/3;border-bottom:1px solid var(--line)}
+  .modal-box .modal-thumb svg{width:100%;height:100%}
+  .modal-info{padding:18px 22px 22px}
+  .modal-info .work-meta{padding:0}
+  .modal-info .work-title{margin-top:8px}
+  .modal-info .work-memo{margin-top:6px}
+  .modal-close{
+    display:block;width:100%;min-height:48px;margin-top:16px;border:1px solid var(--line);
+    border-radius:12px;background:var(--bg);color:var(--ink);font-weight:700;font-size:14px;cursor:pointer;
+  }
 
-/* ============ STAR / PLUS DECOR ============ */
-.star{width:18px;height:18px;flex:none}
-.plus{font-family:var(--mono);color:var(--red);font-weight:700}
-
-/* ============ MODAL ============ */
-.modal{
-display:none;position:fixed;inset:0;z-index:50;
-background:rgba(17,17,17,.88);align-items:center;justify-content:center;padding:20px;
-}
-.modal.open{display:flex}
-.modal-box{
-background:var(--bg);border:2px solid var(--ink);max-width:720px;width:100%;
-box-shadow:8px 8px 0 var(--red);
-}
-.modal-head{
-display:flex;justify-content:space-between;align-items:center;
-border-bottom:var(--line);padding:10px 14px;
-font-family:var(--mono);font-size:12px;letter-spacing:.15em;
-}
-.modal-head button{
-border:var(--line);background:var(--ink);color:var(--bg);cursor:pointer;
-font-family:var(--mono);font-size:14px;padding:2px 10px;
-}
-.modal-view{aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;overflow:hidden}
-.modal-view.ph-graphic{width:100%;height:100%}
-.modal-cap{padding:14px;border-top:var(--line)}
-.modal-cap h3{font-size:18px;text-transform:uppercase}
-.modal-cap p{font-family:var(--mono);font-size:12px;line-height:1.6;margin-top:6px}
-.modal-cap.btn{margin-top:12px}
-
-/* ============ RESPONSIVE ============ */
-@media (max-width:900px){
-.hero{grid-template-columns:1fr}
-.hero-main{border-right:none;border-bottom:var(--line)}
-.works-grid{grid-template-columns:repeat(2,1fr)}
-.work:nth-child(2){border-right:none}
-.work:nth-child(1),.work:nth-child(2){border-bottom:var(--line)}
-.history-spec{grid-template-columns:1fr}
-.timeline{border-right:none;border-bottom:var(--line)}
-.shop-social{grid-template-columns:1fr}
-.booth-banner{border-right:none;border-bottom:var(--line)}
-}
-@media (max-width:520px){
-.works-grid{grid-template-columns:1fr}
-.work{border-right:none;border-bottom:var(--line)}
-.work:last-child{border-bottom:none}
-.cell{padding:12px 14px}
-.hero-main{padding:20px 16px}
-.tl-item{grid-template-columns:78px 1fr}
-}
+  /* ---------- responsive ---------- */
+  @media (max-width: 900px){
+    .hero-inner{grid-template-columns:1fr;gap:32px}
+    .icon-frame{max-width:420px;margin:0 auto;width:100%}
+    .history-spec{grid-template-columns:1fr}
+    .shop-social{grid-template-columns:1fr}
+  }
+  @media (max-width: 768px){
+    section{padding:44px 0}
+    .hero{padding:44px 0 40px}
+    .wrap{padding:0 18px}
+    .hud{padding:8px 18px}
+    .works-grid{grid-template-columns:1fr;gap:20px}
+    .bubble.b1{width:72px;height:72px}
+    .bubble.b4{width:56px;height:56px}
+    .hero-btns{flex-direction:column}
+    .hero-btns .btn{width:100%}
+    .btn{min-height:52px}
+  }
+  @media (max-width: 480px){
+    .wrap{padding:0 14px}
+    h1.logo{font-size:clamp(2.4rem, 13.5vw, 3.4rem)}
+    .logo-jp{letter-spacing:.28em}
+    .hero-sub{font-size:14px}
+    .icon-frame{padding:22px 16px 16px}
+    .avatar{width:124px;height:124px}
+    .panel{padding:22px 18px}
+    .spec-table th{width:34%}
+    .work-title{font-size:18px}
+    .work-memo{font-size:14px}
+    .shop-body,.social-card{padding:22px 18px 24px}
+    .hud .hud-right{display:none}
+  }
 </style>
 </head>
 <body>
-<div class="shell">
 
-<!-- HUD BAR -->
-<div class="hud">
-<span>ARAMO // PORTFOLIO <span class="dot">●</span> <span class="blink">REC</span></span>
-<span>3D MODELING / BLENDER</span>
-<span>TC 00:00:01 <span class="dot">✦</span> JP / TOKYO</span>
-</div>
-
-<!-- RULER -->
-<div class="ruler" aria-hidden="true"></div>
-
-<!-- ============ 1. HERO ============ -->
-<header class="hero" id="top">
-<div class="hero-main">
-<!-- EDIT: CREATOR INFO — クリエイター名・肩書きを変える場合はここ -->
-<p class="hero-kicker"><b>✦</b> PORTFOLIO 2025—2026 <b>✦</b> 3D MODELING ARCHIVE</p>
-<h1 class="hero-logo">
-ARAMO<span class="red">.</span>
-<span class="jp">あらも</span>
-</h1>
-<p class="hero-sub">
-<span class="tag">3D MODELING</span><span class="tag">BLENDER</span>
-<span>ORIGINAL 3D MODELS / VRCHAT ASSETS</span>
-</p>
-<div class="hero-links">
-<!-- EDIT: X LINK — href と表示IDを自分のXに書き換え -->
-<a class="btn black" href="https://x.com/あなたのID" target="_blank" rel="noopener noreferrer">
-X / TWITTER <span class="arrow">↗</span> @あなたのID
-</a>
-<!-- EDIT: BOOTH LINK — BOOTH開設後に href を自分のショップURLに書き換え -->
-<a class="btn red" href="#" target="_blank" rel="noopener noreferrer">
-BOOTH <span class="arrow">↗</span> COMING SOON
-</a>
-</div>
-<p style="margin-top:20px;font-family:var(--mono);font-size:11px;letter-spacing:.12em">
-<span class="plus">+</span> SCROLL ↓ WORKS / HISTORY / SHOP &amp; SOCIAL
-</p>
-</div>
-
-<div class="hero-side">
-<!-- アイコン枠（画像に差し替える場合は.avatar-frame の中身を <img> に） -->
-<div class="avatar-frame" aria-label="アイコン枠">
-<span class="face">✦</span>
-<span class="cap">ARAMO // ICON</span>
-</div>
-<!-- ワイヤーフレーム地球儀（SVG） -->
-<svg class="globe" viewBox="0 0 200 200" aria-hidden="true">
-<circle cx="100" cy="100" r="88" fill="none" stroke="#111111" stroke-width="1.5"/>
-<ellipse cx="100" cy="100" rx="88" ry="34" fill="none" stroke="#111111" stroke-width="1"/>
-<ellipse cx="100" cy="100" rx="88" ry="62" fill="none" stroke="#111111" stroke-width="1"/>
-<ellipse cx="100" cy="100" rx="34" ry="88" fill="none" stroke="#111111" stroke-width="1"/>
-<ellipse cx="100" cy="100" rx="62" ry="88" fill="none" stroke="#111111" stroke-width="1"/>
-<line x1="12" y1="100" x2="188" y2="100" stroke="#111111" stroke-width="1"/>
-<line x1="100" y1="12" x2="100" y2="188" stroke="#111111" stroke-width="1"/>
-<circle cx="100" cy="100" r="5" fill="#E63222"/>
-<circle cx="150" cy="52" r="4" fill="#F59E0B"/>
-<path d="M100 12 L104 20 L112 20 L106 26 L108 34 L100 29 L92 34 L94 26 L88 20 L96 20 Z" fill="#111111"/>
-</svg>
-<p class="coord">LAT 35.68 / LON 139.69 — TOKYO<br>STATUS: CREATING <span style="color:var(--red)">●</span></p>
-</div>
+<!-- ================= HUD BAR ================= -->
+<header class="hud">
+  <span><span class="dot-live"></span>ARAMO // PORTFOLIO</span>
+  <span class="hud-right">3D MODELING / BLENDER — TOKYO</span>
+  <span>00:00:01 · REC ●</span>
 </header>
 
-<!-- CHECKER BAND -->
-<div class="checker" aria-hidden="true"></div>
+<!-- geometric tile band -->
+<div class="tile-band" aria-hidden="true">
+  <svg viewBox="0 0 1200 34" preserveAspectRatio="none">
+    <defs>
+      <pattern id="tilePat" width="60" height="34" patternUnits="userSpaceOnUse">
+        <rect width="60" height="34" fill="#FFFFFF"/>
+        <path d="M30 6 L42 17 L30 28 L18 17 Z" fill="none" stroke="#1CA3B8" stroke-width="1.2"/>
+        <path d="M30 12 L36 17 L30 22 L24 17 Z" fill="#1CA3B8" opacity=".85"/>
+        <path d="M6 17 h6 M51 17 h6 M30 2 v4 M30 28 v4" stroke="#EAB308" stroke-width="1.2"/>
+        <circle cx="6" cy="6" r="1.6" fill="#EAB308"/>
+        <circle cx="54" cy="28" r="1.6" fill="#EAB308"/>
+      </pattern>
+    </defs>
+    <rect width="1200" height="34" fill="url(#tilePat)"/>
+  </svg>
+</div>
 
-<!-- ============ 2. WORKS ============ -->
+<!-- ================= HERO ================= -->
+<!-- EDIT: HERO — タイトル・肩書き・ボタンリンクはここ。X: https://x.com/aramon_purin / BOOTH: https://aramon.booth.pm -->
+<section class="hero">
+  <div class="mesh" aria-hidden="true"></div>
+  <div class="bubble b1" aria-hidden="true"></div>
+  <div class="bubble b2" aria-hidden="true"></div>
+  <div class="bubble b3" aria-hidden="true"></div>
+  <div class="bubble b4" aria-hidden="true"></div>
+  <div class="bubble b5" aria-hidden="true"></div>
+  <div class="wrap hero-inner">
+    <div>
+      <span class="eyebrow"><span class="star">✦</span>3D MODELING / BLENDER<span class="star">✦</span></span>
+      <h1 class="logo">AR<span class="accent">A</span>MO<span class="gold-dot">.</span></h1>
+      <p class="logo-jp">あらも<span class="coral"> ✦ </span>3DCG</p>
+      <p class="hero-sub">Blenderでつくる、透明感のあるオリジナル3Dモデル。<br>作品の公開と販売は、<b>X</b>と<b>BOOTH</b>でお知らせしています。</p>
+      <div class="hero-btns">
+        <a class="btn btn-x" href="https://x.com/aramon_purin" target="_blank" rel="noopener">𝕏 フォローする <span class="handle">@aramon_purin</span></a>
+        <a class="btn btn-booth" href="https://aramon.booth.pm" target="_blank" rel="noopener">BOOTH ショップへ ↗</a>
+      </div>
+      <p class="hero-note">SEC.01 WORKS — SCROLL ↓</p>
+    </div>
+    <div class="icon-frame">
+      <span class="frame-tag">◆ CREATOR ICON ◆</span>
+      <div class="avatar" aria-hidden="true">
+        <svg viewBox="0 0 100 100" fill="none">
+          <circle cx="50" cy="50" r="46" stroke="#1CA3B8" stroke-width="1.5" stroke-dasharray="4 5"/>
+          <path d="M50 18 L62 38 L84 38 L66 52 L73 74 L50 60 L27 74 L34 52 L16 38 L38 38 Z" fill="#1CA3B8" opacity=".9"/>
+          <circle cx="50" cy="46" r="7" fill="#EAB308"/>
+          <path d="M50 88 L50 96 M42 90 L58 90" stroke="#EAB308" stroke-width="2"/>
+        </svg>
+      </div>
+      <p class="name">あらも / ARAMO</p>
+      <p class="role">3D MODELING / BLENDER</p>
+      <div class="mini-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SEC.01 // WORKS ================= -->
+<!-- EDIT: WORK 01〜04 — 各カード内のタイトル / 制作メモ / タグ / 年号を書き換え。画像を差し替えるときは .ph の中身を <img> に置き換えるだけ -->
 <section id="works">
-<div class="sec-head">
-<span class="mono">SEC.01</span>
-<h2>WORKS <span class="accent">✦</span></h2>
-<span class="note">// BLENDER 3D GALLERY — CLICK TO ENLARGE</span>
-</div>
-<div class="works-grid">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-no">SEC.01 //</span>
+      <h2 class="sec-title">WORKS<span class="gold-dot">.</span></h2>
+    </div>
+    <div class="sec-rule" aria-hidden="true"></div>
+    <p class="sec-lead">Blenderで制作したオリジナル3Dモデル。画像をタップすると大きく表示されます。気になる作品はBOOTHからチェックできます。</p>
+    <div class="works-grid">
 
-<!-- EDIT: WORK 01 — タイトル / 制作メモ / BOOTHリンクを書き換え -->
-<article class="work">
-<div class="ph" data-title="WORK 01 — サンプルモデル A" data-memo="制作メモ：Blenderでモデリングしたオリジナル作品のサンプルです。あとから作品タイトル・制作メモ・画像を差し替えてください。" data-booth="#">
-<div class="ph-graphic ph-1"></div>
-<span class="zoom">＋ ENLARGE</span>
-</div>
-<div class="body">
-<span class="no">No.001 // 2026</span>
-<h3>サンプルモデル A</h3>
-<p class="memo">制作メモ：Blenderでモデリングしたオリジナル作品のサンプルです。</p>
-<div class="spacer"></div>
-<a class="btn red" href="#" target="_blank" rel="noopener noreferrer">BOOTH ↗ COMING SOON</a>
-</div>
-</article>
+      <article class="work-card">
+        <div class="work-thumb" data-work="0" role="button" tabindex="0" aria-label="作品1を拡大表示">
+          <div class="ph" aria-hidden="true">
+            <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">
+              <rect width="400" height="300" fill="#DDF2F6"/>
+              <circle cx="200" cy="150" r="90" fill="#FFFFFF" opacity=".7"/>
+              <circle cx="200" cy="150" r="60" fill="none" stroke="#1CA3B8" stroke-width="1.5" stroke-dasharray="5 6"/>
+              <path d="M200 90 L240 150 L200 210 L160 150 Z" fill="#1CA3B8"/>
+              <path d="M200 120 L220 150 L200 180 L180 150 Z" fill="#EAB308"/>
+              <circle cx="80" cy="60" r="14" fill="#FFFFFF" opacity=".8"/>
+              <circle cx="330" cy="240" r="20" fill="#FFFFFF" opacity=".6"/>
+              <circle cx="340" cy="60" r="8" fill="#F43F5E" opacity=".7"/>
+            </svg>
+          </div>
+          <span class="zoom">＋ 拡大する</span>
+        </div>
+        <div class="work-meta"><span class="no">WORK 01</span><span class="year">2025</span></div>
+        <div class="work-body">
+          <h3 class="work-title">はじまりのダイヤ</h3>
+          <p class="work-memo">Blenderを始めて最初のモチーフ。透明感のある質感と、光の反射を意識してモデリングしました。</p>
+          <div class="work-tags"><span>BLENDER</span><span>モデリング</span><span>質感</span></div>
+          <a class="work-link" href="https://aramon.booth.pm" target="_blank" rel="noopener">BOOTHで見る ↗</a>
+        </div>
+      </article>
 
-<!-- EDIT: WORK 02 -->
-<article class="work">
-<div class="ph" data-title="WORK 02 — サンプルモデル B" data-memo="制作メモ：マテリアルとライティングを工夫した作品のサンプルです。あとから作品タイトル・制作メモ・画像を差し替えてください。" data-booth="#">
-<div class="ph-graphic ph-2"></div>
-<span class="zoom">＋ ENLARGE</span>
-</div>
-<div class="body">
-<span class="no">No.002 // 2026</span>
-<h3>サンプルモデル B</h3>
-<p class="memo">制作メモ：マテリアルとライティングを工夫した作品のサンプルです。</p>
-<div class="spacer"></div>
-<a class="btn red" href="#" target="_blank" rel="noopener noreferrer">BOOTH ↗ COMING SOON</a>
-</div>
-</article>
+      <article class="work-card">
+        <div class="work-thumb" data-work="1" role="button" tabindex="0" aria-label="作品2を拡大表示">
+          <div class="ph" aria-hidden="true">
+            <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">
+              <rect width="400" height="300" fill="#FDF3D0"/>
+              <circle cx="200" cy="150" r="95" fill="#FFFFFF" opacity=".65"/>
+              <path d="M200 70 L270 150 L200 230 L130 150 Z" fill="none" stroke="#EAB308" stroke-width="2"/>
+              <path d="M200 100 L245 150 L200 200 L155 150 Z" fill="#1CA3B8" opacity=".85"/>
+              <circle cx="200" cy="150" r="16" fill="#F43F5E"/>
+              <circle cx="90" cy="230" r="16" fill="#FFFFFF" opacity=".7"/>
+              <circle cx="320" cy="70" r="10" fill="#FFFFFF" opacity=".8"/>
+            </svg>
+          </div>
+          <span class="zoom">＋ 拡大する</span>
+        </div>
+        <div class="work-meta"><span class="no">WORK 02</span><span class="year">2026</span></div>
+        <div class="work-body">
+          <h3 class="work-title">きらめくリング</h3>
+          <p class="work-memo">幾何学のリングをモチーフにした作品。ゴールドとアクアの配色バランスを何度も調整しました。</p>
+          <div class="work-tags"><span>BLENDER</span><span>配色</span><span>幾何学</span></div>
+          <a class="work-link" href="https://aramon.booth.pm" target="_blank" rel="noopener">BOOTHで見る ↗</a>
+        </div>
+      </article>
 
-<!-- EDIT: WORK 03 -->
-<article class="work">
-<div class="ph" data-title="WORK 03 — サンプルモデル C" data-memo="制作メモ：幾何学的なフォルムをテーマにした作品のサンプルです。あとから作品タイトル・制作メモ・画像を差し替えてください。" data-booth="#">
-<div class="ph-graphic ph-3"></div>
-<span class="zoom">＋ ENLARGE</span>
-</div>
-<div class="body">
-<span class="no">No.003 // 2026</span>
-<h3>サンプルモデル C</h3>
-<p class="memo">制作メモ：幾何学的なフォルムをテーマにした作品のサンプルです。</p>
-<div class="spacer"></div>
-<a class="btn red" href="#" target="_blank" rel="noopener noreferrer">BOOTH ↗ COMING SOON</a>
-</div>
-</article>
+      <article class="work-card">
+        <div class="work-thumb" data-work="2" role="button" tabindex="0" aria-label="作品3を拡大表示">
+          <div class="ph" aria-hidden="true">
+            <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">
+              <rect width="400" height="300" fill="#EAF7FA"/>
+              <circle cx="200" cy="150" r="80" fill="#FFFFFF" opacity=".7"/>
+              <circle cx="200" cy="150" r="55" fill="none" stroke="#1CA3B8" stroke-width="1.5"/>
+              <path d="M200 95 L230 135 L200 175 L170 135 Z" fill="#EAB308" opacity=".9"/>
+              <path d="M200 175 L215 205 L185 205 Z" fill="#F43F5E" opacity=".8"/>
+              <circle cx="70" cy="80" r="12" fill="#FFFFFF" opacity=".8"/>
+              <circle cx="330" cy="220" r="18" fill="#FFFFFF" opacity=".6"/>
+            </svg>
+          </div>
+          <span class="zoom">＋ 拡大する</span>
+        </div>
+        <div class="work-meta"><span class="no">WORK 03</span><span class="year">2026</span></div>
+        <div class="work-body">
+          <h3 class="work-title">泡と星のオブジェ</h3>
+          <p class="work-memo">水玉・泡のようなドットと四芒星を組み合わせた、軽やかな雰囲気のオブジェです。</p>
+          <div class="work-tags"><span>BLENDER</span><span>オブジェ</span><span>ドット</span></div>
+          <a class="work-link" href="https://aramon.booth.pm" target="_blank" rel="noopener">BOOTHで見る ↗</a>
+        </div>
+      </article>
 
-<!-- EDIT: WORK 04 -->
-<article class="work">
-<div class="ph" data-title="WORK 04 — サンプルモデル D" data-memo="制作メモ：キャラクター系モデルのサンプルです。あとから作品タイトル・制作メモ・画像を差し替えてください。" data-booth="#">
-<div class="ph-graphic ph-4"></div>
-<span class="zoom">＋ ENLARGE</span>
-</div>
-<div class="body">
-<span class="no">No.004 // 2026</span>
-<h3>サンプルモデル D</h3>
-<p class="memo">制作メモ：キャラクター系モデルのサンプルです。</p>
-<div class="spacer"></div>
-<a class="btn red" href="#" target="_blank" rel="noopener noreferrer">BOOTH ↗ COMING SOON</a>
-</div>
-</article>
+      <article class="work-card">
+        <div class="work-thumb" data-work="3" role="button" tabindex="0" aria-label="作品4を拡大表示">
+          <div class="ph" aria-hidden="true">
+            <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">
+              <rect width="400" height="300" fill="#DDF2F6"/>
+              <rect x="120" y="70" width="160" height="160" rx="14" fill="#FFFFFF" opacity=".7"/>
+              <rect x="140" y="90" width="120" height="120" rx="10" fill="none" stroke="#1CA3B8" stroke-width="1.5" stroke-dasharray="4 5"/>
+              <path d="M200 115 L225 150 L200 185 L175 150 Z" fill="#EAB308"/>
+              <circle cx="200" cy="150" r="9" fill="#F43F5E"/>
+              <circle cx="90" cy="240" r="14" fill="#FFFFFF" opacity=".7"/>
+              <circle cx="320" cy="70" r="12" fill="#FFFFFF" opacity=".8"/>
+            </svg>
+          </div>
+          <span class="zoom">＋ 拡大する</span>
+        </div>
+        <div class="work-meta"><span class="no">WORK 04</span><span class="year">2026</span></div>
+        <div class="work-body">
+          <h3 class="work-title">ジオメトリック・ボックス</h3>
+          <p class="work-memo">幾何学フレームとタイル柄を意識した作品。シンプルな形の中に、細かい装飾を詰め込みました。</p>
+          <div class="work-tags"><span>BLENDER</span><span>幾何学</span><span>フレーム</span></div>
+          <a class="work-link" href="https://aramon.booth.pm" target="_blank" rel="noopener">BOOTHで見る ↗</a>
+        </div>
+      </article>
 
-</div>
+    </div>
+  </div>
 </section>
 
-<!-- ============ 3. HISTORY & SPEC ============ -->
+<!-- ================= SEC.02 // HISTORY & SPEC ================= -->
+<!-- EDIT: HISTORY — タイムラインの日付・内容はここ。SPEC — 使用ソフト・ジャンルは下の表で書き換え -->
 <section id="history">
-<div class="sec-head">
-<span class="mono">SEC.02</span>
-<h2>HISTORY <span class="accent">&amp;</span> SPEC</h2>
-<span class="note">// 活動経歴 / 使用ツール</span>
-</div>
-<div class="history-spec">
-<div class="timeline">
-<!-- EDIT: HISTORY — 日付（2025.XX など）と内容を書き換え。項目の追加・削除もここで -->
-<div class="tl-item">
-<span class="date">2025.XX</span>
-<p class="txt">Blenderでの3Dモデリング制作を開始</p>
-</div>
-<div class="tl-item">
-<span class="date">2026.XX</span>
-<p class="txt">オリジナル3Dモデルの制作・SNSでの作品公開をスタート</p>
-</div>
-<div class="tl-item">
-<span class="date">2026.XX</span>
-<p class="txt">BOOTHにて3Dモデルの販売準備中 <span class="soon">COMING SOON</span></p>
-</div>
-</div>
-<div class="spec">
-<!-- EDIT: SPEC TABLE — 使用ソフト・ジャンル・対応内容を書き換え -->
-<table>
-<tr><th>ITEM</th><th>DETAIL</th></tr>
-<tr><td>SOFTWARE</td><td>BLENDER ★★★★★</td></tr>
-<tr><td>GENRE</td><td>3D MODEL / CHARACTER / PROPS</td></tr>
-<tr><td>OUTPUT</td><td>VRCHAT ASSETS / STILL RENDER</td></tr>
-<tr><td>STATUS</td><td>CREATING — WIP ON X</td></tr>
-</table>
-<p style="margin-top:16px;font-family:var(--mono);font-size:12px;line-height:1.7">
-<span style="color:var(--red)">✦</span> 使用ソフトは BLENDER がメイン。<br>
-<span style="color:var(--red)">✦</span> 制作ジャンルや対応内容は上の表からいつでも書き換え可能。
-</p>
-</div>
-</div>
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-no">SEC.02 //</span>
+      <h2 class="sec-title">HISTORY &amp; SPEC<span class="gold-dot">.</span></h2>
+    </div>
+    <div class="sec-rule" aria-hidden="true"></div>
+    <p class="sec-lead">活動のあゆみと、制作に使っているツール・ジャンルのまとめです。</p>
+    <div class="history-spec">
+      <div class="panel">
+        <h3><span class="mark">✦</span>HISTORY — 活動のあゆみ</h3>
+        <ol class="timeline">
+          <li>
+            <span class="date">2025.XX</span>
+            <p>Blenderでの3Dモデリング制作を開始</p>
+          </li>
+          <li>
+            <span class="date">2026.XX</span>
+            <p>オリジナル3Dモデルの制作・SNSでの作品公開をスタート</p>
+          </li>
+          <li class="hot">
+            <span class="date">2026.XX <span class="soon">● NOW</span></span>
+            <p>BOOTHにて3Dモデルの販売準備中</p>
+          </li>
+        </ol>
+      </div>
+      <div class="panel">
+        <h3><span class="mark">◆</span>SPEC — 使用ツール・制作ジャンル</h3>
+        <table class="spec-table">
+          <tr><th>SOFTWARE</th><td><span class="spec-pill">BLENDER</span></td></tr>
+          <tr><th>MAIN GENRE</th><td><b>オリジナル3Dモデル</b><br>幾何学・オブジェ・小物</td></tr>
+          <tr><th>STYLE</th><td>透明感のあるアクア＆ドット、<br>幾何学タイル柄</td></tr>
+          <tr><th>ACTIVITY</th><td>作品公開（X）／販売（BOOTH）</td></tr>
+          <tr><th>CONTACT</th><td>X：<b>@aramon_purin</b></td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
 </section>
 
-<!-- ============ 4. SHOP & SOCIAL ============ -->
+<!-- ================= SEC.03 // SHOP & SOCIAL ================= -->
+<!-- EDIT: SHOP & SOCIAL — BOOTH: https://aramon.booth.pm / X: https://x.com/aramon_purin（@aramon_purin） -->
 <section id="shop">
-<div class="sec-head">
-<span class="mono">SEC.03</span>
-<h2>SHOP <span class="accent">&amp;</span> SOCIAL</h2>
-<span class="note">// BOOTH / X (TWITTER)</span>
-</div>
-<div class="shop-social">
-<!-- BOOTH バナー -->
-<div class="booth-banner">
-<span class="stamp">COMING SOON</span>
-<p style="font-family:var(--mono);font-size:12px;letter-spacing:.2em">BOOTH SHOP // 3D MODEL STORE</p>
-<h3>BOOTH<br>SHOP</h3>
-<p>オリジナル3Dモデルの販売準備中です。<br>ショップオープンまで、もう少しお待ちください。</p>
-<!-- EDIT: BOOTH LINK — 開設後に href を自分のショップURLに書き換え -->
-<a class="btn" href="#" target="_blank" rel="noopener noreferrer">BOOTH を開く ↗</a>
-</div>
-<!-- X 誘導カード -->
-<div class="x-card">
-<span class="mono" style="font-family:var(--mono);font-size:11px;letter-spacing:.15em;background:var(--ink);color:var(--bg);padding:3px 8px;width:max-content">X / TWITTER</span>
-<h3>WIP を発信中</h3>
-<p>制作中の進捗（WIP）や完成した作品は、X（Twitter）で発信しています。フォローしてチェックしてね。</p>
-<!-- EDIT: X LINK — href と表示IDを自分のXに書き換え -->
-<div class="handle">@あなたのID</div>
-<ul class="wip-list">
-<li>制作進捗（WIP）を随時ポスト</li>
-<li>完成作品のレンダーを公開</li>
-<li>BOOTHオープンのお知らせもここで</li>
-</ul>
-<a class="btn black" href="https://x.com/あなたのID" target="_blank" rel="noopener noreferrer">X でフォローする ↗</a>
-</div>
-</div>
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-no">SEC.03 //</span>
+      <h2 class="sec-title">SHOP &amp; SOCIAL<span class="gold-dot">.</span></h2>
+    </div>
+    <div class="sec-rule" aria-hidden="true"></div>
+    <p class="sec-lead">作品の購入はBOOTHから、制作の進捗（WIP）はXで発信しています。</p>
+    <div class="shop-social">
+      <div class="shop-card">
+        <div class="tile-top" aria-hidden="true">
+          <svg viewBox="0 0 1200 44" preserveAspectRatio="none">
+            <defs>
+              <pattern id="tilePat2" width="60" height="44" patternUnits="userSpaceOnUse">
+                <rect width="60" height="44" fill="#FFFFFF"/>
+                <path d="M30 8 L44 22 L30 36 L16 22 Z" fill="none" stroke="#1CA3B8" stroke-width="1.2"/>
+                <path d="M30 16 L36 22 L30 28 L24 22 Z" fill="#EAB308" opacity=".9"/>
+                <circle cx="8" cy="8" r="1.6" fill="#1CA3B8"/>
+                <circle cx="52" cy="36" r="1.6" fill="#1CA3B8"/>
+              </pattern>
+            </defs>
+            <rect width="1200" height="44" fill="url(#tilePat2)"/>
+          </svg>
+        </div>
+        <div class="shop-body">
+          <span class="label">◆ BOOTH SHOP ◆</span>
+          <h3>オリジナル3Dモデルを<br>BOOTHで販売中<span class="gold-dot">.</span></h3>
+          <p>気になる作品があれば、BOOTHのショップページからご購入いただけます。新作はXでもお知らせします。</p>
+          <a class="btn btn-booth" href="https://aramon.booth.pm" target="_blank" rel="noopener">BOOTH ショップを開く ↗</a>
+        </div>
+      </div>
+      <div class="social-card">
+        <div class="x-mark" aria-hidden="true">𝕏</div>
+        <h3>制作の進捗は X で発信中</h3>
+        <p>モデリングの途中経過（WIP）や新作のお知らせ、制作の裏側をポストしています。フォローしてチェックしてみてください。</p>
+        <div class="wip-chips"><span>WIP</span><span>新作お知らせ</span><span>制作の裏側</span></div>
+        <div class="id-line">X ID：<b>@aramon_purin</b></div>
+        <a class="btn btn-x" href="https://x.com/aramon_purin" target="_blank" rel="noopener">𝕏 @aramon_purin を開く ↗</a>
+      </div>
+    </div>
+  </div>
 </section>
 
-<div class="checker" aria-hidden="true"></div>
-
+<!-- ================= FOOTER ================= -->
 <footer>
-<span>© 2026 ARAMO / あらも — 3D MODELING / BLENDER</span>
-<span>DESIGNED IN TOKYO ✦ <a class="top-link" href="#top">↑ TOP</a></span>
+  <div class="wrap foot-inner">
+    <span>© 2026 ARAMO / あらも <span class="star">✦</span> 3D MODELING / BLENDER</span>
+    <span>X：@aramon_purin　·　BOOTH：aramon.booth.pm</span>
+  </div>
 </footer>
 
-</div>
-
-<!-- ============ MODAL（作品拡大） ============ -->
+<!-- ================= MODAL ================= -->
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="作品の拡大表示">
-<div class="modal-box">
-<div class="modal-head">
-<span id="modal-title">WORK</span>
-<button type="button" id="modal-close" aria-label="閉じる">✕ CLOSE</button>
-</div>
-<div class="modal-view" id="modal-view"></div>
-<div class="modal-cap">
-<h3 id="modal-cap-title"></h3>
-<p id="modal-cap-memo"></p>
-<a class="btn red" id="modal-booth" href="#" target="_blank" rel="noopener noreferrer">BOOTH ↗ COMING SOON</a>
-</div>
-</div>
+  <div class="modal-box">
+    <div class="modal-thumb" id="modalThumb"></div>
+    <div class="modal-info">
+      <div class="work-meta"><span class="no" id="modalNo"></span><span class="year" id="modalYear"></span></div>
+      <h3 class="work-title" id="modalTitle"></h3>
+      <p class="work-memo" id="modalMemo"></p>
+      <button class="modal-close" id="modalClose" type="button">閉じる ✕</button>
+    </div>
+  </div>
 </div>
 
 <script>
-// 作品プレースホルダーのクリックでモーダルを開く
-const modal = document.getElementById('modal');
-const modalView = document.getElementById('modal-view');
-const modalTitle = document.getElementById('modal-title');
-const modalCapTitle = document.getElementById('modal-cap-title');
-const modalCapMemo = document.getElementById('modal-cap-memo');
-const modalBooth = document.getElementById('modal-booth');
+(function(){
+  var cards = document.querySelectorAll('.work-card');
+  var modal = document.getElementById('modal');
+  var mThumb = document.getElementById('modalThumb');
+  var mNo = document.getElementById('modalNo');
+  var mYear = document.getElementById('modalYear');
+  var mTitle = document.getElementById('modalTitle');
+  var mMemo = document.getElementById('modalMemo');
+  var mClose = document.getElementById('modalClose');
 
-document.querySelectorAll('.work.ph').forEach(function (ph) {
-ph.addEventListener('click', function () {
-// プレースホルダーの幾何学グラフィックをそのまま大きく表示
-modalView.innerHTML = '';
-const graphic = ph.querySelector('.ph-graphic').cloneNode(true);
-modalView.appendChild(graphic);
-const title = ph.dataset.title || 'WORK';
-modalTitle.textContent = title;
-modalCapTitle.textContent = title;
-modalCapMemo.textContent = ph.dataset.memo || '';
-modalBooth.href = ph.dataset.booth || '#';
-modal.classList.add('open');
-document.body.style.overflow = 'hidden';
-});
-});
-
-function closeModal() {
-modal.classList.remove('open');
-document.body.style.overflow = '';
-}
-document.getElementById('modal-close').addEventListener('click', closeModal);
-modal.addEventListener('click', function (e) { if (e.target === modal) closeModal();});
-document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal();});
+  function openModal(card){
+    var thumb = card.querySelector('.work-thumb .ph');
+    var no = card.querySelector('.work-meta .no').textContent;
+    var year = card.querySelector('.work-meta .year').textContent;
+    var title = card.querySelector('.work-title').textContent;
+    var memo = card.querySelector('.work-memo').textContent;
+    mThumb.innerHTML = thumb.innerHTML;
+    mNo.textContent = no;
+    mYear.textContent = year;
+    mTitle.textContent = title;
+    mMemo.textContent = memo;
+    modal.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeModal(){
+    modal.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+  cards.forEach(function(card){
+    var thumb = card.querySelector('.work-thumb');
+    thumb.addEventListener('click', function(){ openModal(card); });
+    thumb.addEventListener('keydown', function(e){
+      if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openModal(card); }
+    });
+  });
+  mClose.addEventListener('click', closeModal);
+  modal.addEventListener('click', function(e){ if(e.target === modal){ closeModal(); } });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape'){ closeModal(); } });
+})();
 </script>
 </body>
 </html>
